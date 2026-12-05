@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARUNODAYA LUXURY REAL ESTATE | South Indian Real Estate Platform</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23103A2E'><path d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/index.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+</head>
+<body>
+  <div id="root">
+    <div style="font-family: sans-serif; text-align: center; padding: 4rem; color: #103A2E;">
+      <h2>Loading Arunodaya Luxury Real Estate...</h2>
+    </div>
+  </div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useCallback, useRef } = React;
+
+    const TOKEN_KEY = 'arunodaya_auth_token_v1';
+    const USER_KEY = 'arunodaya_current_user_v1';
+    const FAV_PREFIX = 'arunodaya_favorites_';
+    const HEAD_OFFICE_ADDRESS = 'Brundavana Colony, Kaguvada, Pathapatnam Mandal, Srikakulam District, Andhra Pradesh, India';
+    const PRIMARY_PHONE = '9347440409';
+    const PRIMARY_EMAIL = 'info@arunodayarealestate.in';
+    const FALLBACK_IMG = '/assets/properties/fallback.jpg';
+
+    function formatINR(amount) {
+      const n = Number(amount);
+      if (Number.isNaN(n)) return '₹0';
+      return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Math.round(n));
+    }
+
+    function formatINRCompact(amount) {
+      const n = Number(amount) || 0;
+      if (n >= 10000000) return `₹${(n / 10000000).toFixed(2)} Cr`;
+      if (n >= 100000) return `₹${(n / 100000).toFixed(2)} L`;
+      return formatINR(n);
+    }
+
+    const SOUTH_INDIAN_LOCATIONS = [
+      { city: 'Korasavada', displayName: 'Korasavada / Srikakulam', state: 'Andhra Pradesh', label: 'Korasavada / Srikakulam, Andhra Pradesh', region: 'Andhra Pradesh', tagline: 'Korasavada, Tekkali, Narasannapeta & Hiramandalam', image: '/assets/properties/korasavada/property-1.jpg' },
+      { city: 'Vijayawada', displayName: 'Vijayawada', state: 'Andhra Pradesh', label: 'Vijayawada, Andhra Pradesh', region: 'Andhra Pradesh', tagline: 'Benz Circle, Patamata, Gollapudi & Poranki', image: '/assets/properties/vijayawada/property-1.jpg' },
+      { city: 'Visakhapatnam', displayName: 'Visakhapatnam', state: 'Andhra Pradesh', label: 'Visakhapatnam, Andhra Pradesh', region: 'Andhra Pradesh', tagline: 'Rushikonda, MVP Colony, Madhurawada & Seethammadhara', image: '/assets/properties/visakhapatnam/property-1.jpg' },
+      { city: 'Guntur', displayName: 'Guntur', state: 'Andhra Pradesh', label: 'Guntur, Andhra Pradesh', region: 'Andhra Pradesh', tagline: 'Vidyanagar, Brodipet, Pattabhipuram & Gorantla', image: '/assets/properties/guntur/property-1.jpg' },
+      { city: 'Tirupati', displayName: 'Tirupati', state: 'Andhra Pradesh', label: 'Tirupati, Andhra Pradesh', region: 'Andhra Pradesh', tagline: 'Alipiri Bypass, Air Bypass Road & Chandragiri', image: '/assets/properties/tirupati/property-1.jpg' },
+      { city: 'Nellore', displayName: 'Nellore', state: 'Andhra Pradesh', label: 'Nellore, Andhra Pradesh', region: 'Andhra Pradesh', tagline: 'Magunta Layout, BV Nagar & Podalakur Road', image: '/assets/properties/nellore/property-1.jpg' },
+      { city: 'Kurnool', displayName: 'Kurnool', state: 'Andhra Pradesh', label: 'Kurnool, Andhra Pradesh', region: 'Andhra Pradesh', tagline: 'Orvakal Junction, Nandyal Checkpost & Camp B Colony', image: '/assets/properties/kurnool/property-1.jpg' },
+      { city: 'Rajahmundry', displayName: 'Rajahmundry', state: 'Andhra Pradesh', label: 'Rajahmundry, Andhra Pradesh', region: 'Andhra Pradesh', tagline: 'Kadiyam, Danavaipeta & Diwancheruvu', image: '/assets/properties/rajahmundry/property-1.jpg' },
+      { city: 'Kakinada', displayName: 'Kakinada', state: 'Andhra Pradesh', label: 'Kakinada, Andhra Pradesh', region: 'Andhra Pradesh', tagline: 'Bhanugudi Junction, Sarpavaram & Vakalapudi', image: '/assets/properties/kakinada/property-1.jpg' },
+      { city: 'Amaravati', displayName: 'Amaravati', state: 'Andhra Pradesh', label: 'Amaravati, Andhra Pradesh', region: 'Andhra Pradesh', tagline: 'Rayapudi, Mandadam & Tadepalli', image: '/assets/properties/amaravati/property-1.jpg' },
+      { city: 'Anantapur', displayName: 'Anantapur', state: 'Andhra Pradesh', label: 'Anantapur, Andhra Pradesh', region: 'Andhra Pradesh', tagline: 'Tapovanam, Raptadu & Saptagiri Circle', image: '/assets/properties/anantapur/property-1.jpg' },
+      { city: 'Hyderabad', displayName: 'Hyderabad', state: 'Telangana', label: 'Hyderabad, Telangana', region: 'Telangana', tagline: 'Jubilee Hills, Kokapet, Kompally & Madhapur', image: '/assets/properties/hyderabad/property-1.jpg' },
+      { city: 'Warangal', displayName: 'Warangal', state: 'Telangana', label: 'Warangal, Telangana', region: 'Telangana', tagline: 'Nakkalagutta, Kazipet, Subedari & Madikonda', image: '/assets/properties/warangal/property-1.jpg' },
+      { city: 'Karimnagar', displayName: 'Karimnagar', state: 'Telangana', label: 'Karimnagar, Telangana', region: 'Telangana', tagline: 'Sapthagiri Colony, Mukarampura & Alugunur', image: '/assets/properties/karimnagar/property-1.jpg' },
+      { city: 'Nizamabad', displayName: 'Nizamabad', state: 'Telangana', label: 'Nizamabad, Telangana', region: 'Telangana', tagline: 'Khaleelwadi, Vinayak Nagar & Subhash Nagar', image: '/assets/properties/nizamabad/property-1.jpg' },
+      { city: 'Khammam', displayName: 'Khammam', state: 'Telangana', label: 'Khammam, Telangana', region: 'Telangana', tagline: 'Mamillagudem, Srinivas Nagar & Khanapuram Haveli', image: '/assets/properties/khammam/property-1.jpg' },
+      { city: 'Nalgonda', displayName: 'Nalgonda', state: 'Telangana', label: 'Nalgonda, Telangana', region: 'Telangana', tagline: 'Marriguda Bypass, Manyamchelka & Prakasam Bazar', image: '/assets/properties/nalgonda/property-1.jpg' },
+      { city: 'Mahbubnagar', displayName: 'Mahbubnagar', state: 'Telangana', label: 'Mahbubnagar, Telangana', region: 'Telangana', tagline: 'Jadcherla Corridor, Yenugonda & Mettugadda', image: '/assets/properties/mahbubnagar/property-1.jpg' },
+      { city: 'Siddipet', displayName: 'Siddipet', state: 'Telangana', label: 'Siddipet, Telangana', region: 'Telangana', tagline: 'Komaticheruvu, Prashanth Nagar & Duddeda', image: '/assets/properties/siddipet/property-1.jpg' },
+      { city: 'Bengaluru', displayName: 'Bengaluru', state: 'Karnataka', label: 'Bengaluru, Karnataka', region: 'Other South India', tagline: 'Sadashivanagar, Whitefield, Yelahanka & Electronic City', image: '/assets/properties/bengaluru/property-1.jpg' },
+      { city: 'Chennai', displayName: 'Chennai', state: 'Tamil Nadu', label: 'Chennai, Tamil Nadu', region: 'Other South India', tagline: 'Akkarai ECR, Adyar, Navallur OMR & Anna Nagar West', image: '/assets/properties/chennai/property-1.jpg' }
+    ];
+
+    const PROPERTY_CATEGORIES = [
+      '2 BHK Apartment', '3 BHK Apartment', '4 BHK Luxury Villa', 'Independent House',
+      'Duplex House', 'Premium Penthouse', 'Residential Plot', 'Agricultural Land',
+      'Commercial Building', 'Luxury Farmhouse', 'Premium Hotel', 'Commercial Rental Space'
+    ];
+
+    const POPULAR_CITIES = SOUTH_INDIAN_LOCATIONS;
+
+    const FALLBACK_PROPERTIES = [
+      {
+        id: 'prop-korasavada-1',
+        title: 'Korasavada Peaceful Independent House',
+        description: 'Sample Demo Property in Korasavada, Pathapatnam Mandal, Srikakulam District, Andhra Pradesh.',
+        price: 3800000, status: 'For Sale', propertyType: 'Independent House',
+        location: 'Korasavada, Pathapatnam, Andhra Pradesh',
+        address: 'Main Temple Enclave Road (Sample Street), Korasavada, Pathapatnam Mandal, Srikakulam District, Andhra Pradesh',
+        state: 'Andhra Pradesh', district: 'Srikakulam', city: 'Korasavada', mandal: 'Pathapatnam Mandal', locality: 'Korasavada',
+        furnishingStatus: 'Semi-Furnished', bedrooms: 3, bathrooms: 3, areaSqFt: 1650, builtUpArea: 1650, lotSize: '240 Sq. Yards',
+        featured: true, approvalStatus: 'Approved',
+        images: ['/assets/properties/korasavada/property-1.jpg'],
+        gallery: [{ label: 'Front Exterior View', url: '/assets/properties/korasavada/property-1.jpg' }],
+        amenities: ['Covered Parking', 'Balcony Sit-Out', 'Modular Kitchen', '24/7 Water Supply'],
+        owner: { name: 'Harshavardhan Reddy (Advisory Desk)', agency: 'Arunodaya Luxury Real Estate', phone: PRIMARY_PHONE, email: PRIMARY_EMAIL }
+      }
+    ];
+
+    const Icon = ({ name, size = 18, color = 'currentColor', className = '' }) => {
+      const paths = {
+        'building-2': <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2 M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2 M10 6h4 M10 10h4 M10 14h4 M10 18h4" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'heart': <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" fill={color === '#D63447' ? '#D63447' : 'none'} stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'map-pin': <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z M12 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'bed-double': <path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8 M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4 M12 4v6 M2 18h20" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'bath': <path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-1.5C4.7 2 4 2.7 4 3.5V12 M2 12h20 M7 19v2 M17 19v2 M2 12a5 5 0 0 0 5 5h10a5 5 0 0 0 5-5" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'maximize-2': <path d="M15 3h6v6 M9 21H3v-6 M21 3l-7 7 M3 21l7-7" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'search': <path d="m21 21-4.3-4.3 M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'shield-check': <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z M9 12l2 2 4-4" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'user': <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'logout': <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'menu': <path d="M4 12h16 M4 6h16 M4 18h16" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'x': <path d="M18 6 6 18 M6 6l12 12" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'arrow-right': <path d="M5 12h14 M12 5l7 7-7 7" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'arrow-left': <path d="M19 12H5 M12 19l-7-7 7-7" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'star': <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#C6A34A" stroke="#C6A34A" strokeWidth="1"/>,
+        'plus': <path d="M5 12h14 M12 5v14" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'check': <polyline points="20 6 9 17 4 12" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'mail': <rect width="20" height="16" x="2" y="4" rx="2" fill="none" stroke={color} strokeWidth="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'phone': <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'chevron-down': <path d="m6 9 6 6 6-6" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'lock': <rect width="18" height="11" x="3" y="11" rx="2" ry="2" fill="none" stroke={color} strokeWidth="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" fill="none" stroke={color} strokeWidth="2"/>,
+        'eye': <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'eye-off': <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24 M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68 M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61 M2 2l20 20" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+        'briefcase': <rect width="20" height="14" x="2" y="7" rx="2" ry="2" fill="none" stroke={color} strokeWidth="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" fill="none" stroke={color} strokeWidth="2"/>
+      };
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" className={className} style={{ display: 'inline-block', verticalAlign: 'middle', flexShrink: 0 }}>
+          {paths[name] || paths['building-2']}
+        </svg>
+      );
+    };
+
+    function ArunodayaApp() {
+      const [properties, setProperties] = useState(FALLBACK_PROPERTIES);
+      const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '');
+      const [currentUser, setCurrentUser] = useState(() => {
+        try {
+          const t = localStorage.getItem(TOKEN_KEY);
+          const u = localStorage.getItem(USER_KEY);
+          return (t && u) ? JSON.parse(u) : null;
+        } catch { return null; }
+      });
+
+      const favStorageKey = `${FAV_PREFIX}${currentUser?.id || 'guest'}`;
+      const [favorites, setFavorites] = useState([]);
+
+      const [settings, setSettings] = useState({
+        site_name: 'Arunodaya Luxury Real Estate',
+        tagline: 'South Indian Residential, Commercial, Plot & Rental Properties',
+        admin_display_name: 'Harshavardhan Reddy',
+        contact_email: PRIMARY_EMAIL,
+        contact_phone: PRIMARY_PHONE,
+        office_address: HEAD_OFFICE_ADDRESS,
+        featured_limit: '12',
+        allow_public_reviews: 'true'
+      });
+      const [reviews, setReviews] = useState([]);
+      const [activePage, setActivePage] = useState(() => (window.location.pathname === '/portfolio' ? 'portfolio' : 'home'));
+      const [adminInitialSec, setAdminInitialSec] = useState('overview');
+      const [selectedPropertyId, setSelectedPropertyId] = useState('prop-1');
+      const [toasts, setToasts] = useState([]);
+      const [userMenuOpen, setUserMenuOpen] = useState(false);
+      const [mobileOpen, setMobileOpen] = useState(false);
+      const [filterParams, setFilterParams] = useState({
+        search: '', status: 'All', type: 'All', state: 'All', district: 'All', city: 'All', mandal: 'All', locality: 'All', minPrice: '', maxPrice: '', sortBy: 'featured'
+      });
+      const userRef = useRef(null);
+
+      useEffect(() => {
+        const handleOutside = (e) => { if (userRef.current && !userRef.current.contains(e.target)) setUserMenuOpen(false); };
+        document.addEventListener('mousedown', handleOutside);
+        return () => document.removeEventListener('mousedown', handleOutside);
+      }, []);
+
+      const showToast = (message, type = 'success') => {
+        const id = Date.now() + Math.random();
+        setToasts(prev => [...prev, { id, message, type }]);
+        setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 3200);
+      };
+
+      const isAdmin = currentUser && ['super admin', 'admin'].includes((currentUser.role || '').toLowerCase());
+
+      const loadPublicData = useCallback(async () => {
+        try {
+          const [pRes, sRes, rRes] = await Promise.all([fetch('/api/properties'), fetch('/api/settings'), fetch('/api/reviews')]);
+          if (pRes.ok) { const p = await pRes.json(); if (Array.isArray(p) && p.length) setProperties(p); }
+          if (sRes.ok) { const s = await sRes.json(); if (s && s.site_name) setSettings(prev => ({ ...prev, ...s })); }
+          if (rRes.ok) { const r = await rRes.json(); if (Array.isArray(r)) setReviews(r); }
+        } catch {}
+      }, []);
+
+      const loadUserFavorites = useCallback(async () => {
+        try {
+          const hdrs = token ? { Authorization: `Bearer ${token}` } : {};
+          const r = await fetch('/api/favorites', { headers: hdrs });
+          if (r.ok) {
+            const d = await r.json();
+            if (Array.isArray(d?.favoriteIds)) {
+              setFavorites(d.favoriteIds);
+              localStorage.setItem(favStorageKey, JSON.stringify(d.favoriteIds));
+              return;
+            }
+          }
+        } catch {}
+        try {
+          const saved = localStorage.getItem(favStorageKey);
+          setFavorites(saved ? JSON.parse(saved) : []);
+        } catch { setFavorites([]); }
+      }, [token, favStorageKey]);
+
+      useEffect(() => {
+        loadPublicData();
+        loadUserFavorites();
+        if (token) {
+          fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } })
+            .then(r => r.ok ? r.json() : Promise.reject())
+            .then(d => { if (d?.user) { setCurrentUser(d.user); localStorage.setItem(USER_KEY, JSON.stringify(d.user)); } })
+            .catch(() => { setToken(''); setCurrentUser(null); localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); });
+        }
+      }, [loadPublicData, loadUserFavorites, token]);
+
+      const navigateTo = (page, propId = null, extra = null, adminSec = null) => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setUserMenuOpen(false); setMobileOpen(false);
+        if (propId) setSelectedPropertyId(propId);
+        if (extra) setFilterParams(prev => ({ ...prev, ...extra }));
+        if (adminSec) setAdminInitialSec(adminSec);
+        else if (page === 'admin') setAdminInitialSec('overview');
+        setActivePage(page);
+      };
+
+      const toggleFavorite = async (id) => {
+        const exists = favorites.includes(id);
+        const next = exists ? favorites.filter(i => i !== id) : [...favorites, id];
+        setFavorites(next);
+        localStorage.setItem(favStorageKey, JSON.stringify(next));
+        try { await fetch(`/api/favorites/${id}`, { method: 'POST', headers: token ? { Authorization: `Bearer ${token}` } : {} }); } catch {}
+        showToast(exists ? 'Removed from Saved Favourites.' : 'Added to Saved Favourites.', exists ? 'info' : 'success');
+      };
+
+      const handleLogout = async () => {
+        if (token) { try { await fetch('/api/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } }); } catch {} }
+        setToken(''); setCurrentUser(null); setFavorites([]);
+        localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY);
+        showToast('Signed out securely.', 'info');
+        navigateTo('home');
+      };
+
+      const selectedProperty = properties.find(p => p.id === selectedPropertyId) || properties[0] || FALLBACK_PROPERTIES[0];
+      const adminDisplayName = settings.admin_display_name || 'Harshavardhan Reddy';
+
+      if (activePage === 'admin' && isAdmin) {
+        return (
+          <>
+            <div className="toast-container">
+              {toasts.map(t => (
+                <div key={t.id} className="toast" style={{ borderLeftColor: t.type === 'error' ? 'var(--danger)' : 'var(--gold)' }}>
+                  <Icon name="check" size={16} /> <span>{t.message}</span>
+                </div>
+              ))}
+            </div>
+            <AdminView
+              initialSec={adminInitialSec}
+              token={token}
+              currentUser={currentUser}
+              settings={settings}
+              setSettings={setSettings}
+              loadPublicData={loadPublicData}
+              navigateTo={navigateTo}
+              handleLogout={handleLogout}
+              showToast={showToast}
+            />
+          </>
+        );
+      }
+
+      return (
+        <div className="app-root">
+          <div className="toast-container">
+            {toasts.map(t => (
+              <div key={t.id} className="toast" style={{ borderLeftColor: t.type === 'error' ? 'var(--danger)' : 'var(--gold)' }}>
+                <Icon name="check" size={16} /> <span>{t.message}</span>
+              </div>
+            ))}
+          </div>
+
+          <header className="navbar-header">
+            <div className="container nav-container">
+              <div className="brand-logo" onClick={() => navigateTo('home')} style={{ cursor: 'pointer' }}>
+                <div className="logo-icon-wrap"><Icon name="building-2" size={20} color="#C6A34A" /></div>
+                <div className="logo-text-wrap">
+                  <span className="brand-name">ARUNODAYA</span>
+                  <span className="brand-sub">LUXURY REAL ESTATE</span>
+                </div>
+              </div>
+
+              <nav className="desktop-nav">
+                <button className={`nav-link ${activePage === 'home' ? 'active' : ''}`} onClick={() => navigateTo('home')}>Home</button>
+                <button className={`nav-link ${activePage === 'properties' && filterParams.status === 'All' ? 'active' : ''}`} onClick={() => navigateTo('properties', null, { status: 'All', state: 'All', district: 'All', city: 'All', mandal: 'All', locality: 'All', type: 'All' })}>Properties</button>
+                <button className={`nav-link ${activePage === 'properties' && filterParams.status === 'For Sale' ? 'active' : ''}`} onClick={() => navigateTo('properties', null, { status: 'For Sale' })}>Buy Property</button>
+                <button className={`nav-link ${activePage === 'properties' && filterParams.status === 'For Rent' ? 'active' : ''}`} onClick={() => navigateTo('properties', null, { status: 'For Rent' })}>Rent Property</button>
+                <button className={`nav-link ${activePage === 'sell' ? 'active' : ''}`} onClick={() => navigateTo('sell')}>Sell Property</button>
+                <button className={`nav-link ${activePage === 'favorites' ? 'active' : ''}`} onClick={() => navigateTo('favorites')}>
+                  <span>Favourites</span>
+                  {favorites.length > 0 && <span className="nav-badge-count">{favorites.length}</span>}
+                </button>
+                <button className={`nav-link ${activePage === 'about' ? 'active' : ''}`} onClick={() => navigateTo('about')}>About Us</button>
+                <button className={`nav-link ${activePage === 'contact' ? 'active' : ''}`} onClick={() => navigateTo('contact')}>Contact Us</button>
+              </nav>
+
+              <div className="desktop-actions">
+                {currentUser ? (
+                  <div className="user-menu-wrap" ref={userRef}>
+                    <button className="user-profile-btn" onClick={() => setUserMenuOpen(!userMenuOpen)}>
+                      <div className="avatar-circle">{currentUser.name?.charAt(0) || 'U'}</div>
+                      <div className="user-info-text">
+                        <span className="user-name">{currentUser.name}</span>
+                        <span className="user-role-tag">{currentUser.role}</span>
+                      </div>
+                      <Icon name="chevron-down" size={13} color="var(--text-muted)" />
+                    </button>
+                    {userMenuOpen && (
+                      <div className="user-dropdown-menu">
+                        <div className="dropdown-header">
+                          <p className="dropdown-email">{currentUser.name}</p>
+                          <p className="dropdown-status">{currentUser.email}</p>
+                        </div>
+                        {isAdmin && (
+                          <button className="dropdown-item" onClick={() => navigateTo('admin')}><Icon name="shield-check" size={15} /> Open Admin Console</button>
+                        )}
+                        <button className="dropdown-item" onClick={() => navigateTo('favorites')}><Icon name="heart" size={15} /> Saved Favourites ({favorites.length})</button>
+                        <button className="dropdown-item dropdown-logout" onClick={handleLogout}><Icon name="logout" size={15} /> Logout</button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <button className="btn btn-primary btn-sm" onClick={() => navigateTo('auth')}><Icon name="user" size={15} /> Sign In</button>
+                )}
+              </div>
+
+              <button className="mobile-toggle-btn" onClick={() => setMobileOpen(!mobileOpen)}>
+                <Icon name={mobileOpen ? 'x' : 'menu'} size={24} />
+              </button>
+            </div>
+
+            {mobileOpen && (
+              <div className="mobile-drawer">
+                <nav className="mobile-nav-links">
+                  <button className="mobile-nav-link" onClick={() => navigateTo('home')}>Home</button>
+                  <button className="mobile-nav-link" onClick={() => navigateTo('properties', null, { status: 'All' })}>Properties</button>
+                  <button className="mobile-nav-link" onClick={() => navigateTo('properties', null, { status: 'For Sale' })}>Buy Property</button>
+                  <button className="mobile-nav-link" onClick={() => navigateTo('properties', null, { status: 'For Rent' })}>Rent Property</button>
+                  <button className="mobile-nav-link" onClick={() => navigateTo('sell')}>Sell Property</button>
+                  <button className="mobile-nav-link" onClick={() => navigateTo('favorites')}>Favourites ({favorites.length})</button>
+                  <button className="mobile-nav-link" onClick={() => navigateTo('about')}>About Us</button>
+                  <button className="mobile-nav-link" onClick={() => navigateTo('contact')}>Contact Us</button>
+                </nav>
+                <div className="mobile-drawer-footer">
+                  {currentUser ? (
+                    <button onClick={handleLogout} className="btn btn-secondary btn-sm" style={{ width: '100%' }}>Logout ({currentUser.name})</button>
+                  ) : (
+                    <button onClick={() => navigateTo('auth')} className="btn btn-primary" style={{ width: '100%' }}>Sign In</button>
+                  )}
+                </div>
+              </div>
+            )}
+          </header>
+
+          <main className="main-content">
+            {activePage === 'home' && <HomeView properties={properties} favorites={favorites} toggleFavorite={toggleFavorite} navigateTo={navigateTo} settings={settings} reviews={reviews} loadPublicData={loadPublicData} showToast={showToast} />}
+            {activePage === 'properties' && <PropertiesView properties={properties} favorites={favorites} toggleFavorite={toggleFavorite} navigateTo={navigateTo} filterParams={filterParams} setFilterParams={setFilterParams} />}
+            {activePage === 'details' && <DetailsView property={selectedProperty} favorites={favorites} toggleFavorite={toggleFavorite} navigateTo={navigateTo} showToast={showToast} token={token} settings={settings} />}
+            {activePage === 'portfolio' && <PortfolioView properties={properties} favorites={favorites} toggleFavorite={toggleFavorite} settings={settings} navigateTo={navigateTo} />}
+            {activePage === 'sell' && <SellView showToast={showToast} />}
+            {activePage === 'favorites' && <FavoritesView properties={properties} favorites={favorites} toggleFavorite={toggleFavorite} setFavorites={setFavorites} favStorageKey={favStorageKey} currentUser={currentUser} navigateTo={navigateTo} showToast={showToast} />}
+            {activePage === 'about' && <AboutView settings={settings} navigateTo={navigateTo} />}
+            {activePage === 'contact' && <ContactView settings={settings} showToast={showToast} />}
+            {activePage === 'auth' && <AuthView setToken={setToken} setCurrentUser={setCurrentUser} navigateTo={navigateTo} showToast={showToast} settings={settings} />}
+            {activePage === 'admin' && !isAdmin && (
+              <div className="container page-wrapper" style={{ paddingTop: '5rem', paddingBottom: '5rem' }}>
+                <div className="no-results-card" style={{ maxWidth: 520 }}>
+                  <Icon name="shield-check" size={50} color="var(--danger)" />
+                  <h2 className="font-serif" style={{ margin: '0.8rem 0' }}>Authorized Super Admin Access Only</h2>
+                  <p style={{ marginBottom: '1.5rem' }}>Normal user accounts cannot open admin management routes. Please sign in with authorized Super Admin credentials.</p>
+                  <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    <button className="btn btn-primary btn-lg" onClick={() => navigateTo('auth')}><Icon name="lock" size={16} /> Admin Sign In</button>
+                    <button className="btn btn-secondary btn-lg" onClick={() => navigateTo('home')}>Return to Home</button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </main>
+
+          <footer className="footer-wrap">
+            <div className="container footer-main">
+              <div className="footer-grid">
+                <div className="footer-col footer-col-brand">
+                  <div className="brand-logo footer-logo">
+                    <div className="logo-icon-wrap"><Icon name="building-2" size={20} color="#C6A34A" /></div>
+                    <div className="logo-text-wrap">
+                      <span className="brand-name font-serif">ARUNODAYA</span>
+                      <span className="brand-sub">LUXURY REAL ESTATE</span>
+                    </div>
+                  </div>
+                  <p className="footer-description">{settings.site_name} — Managing Director: {adminDisplayName}.</p>
+                </div>
+                <div className="footer-col">
+                  <h4 className="footer-heading">Navigation</h4>
+                  <ul className="footer-links">
+                    <li><a href="#" onClick={e => { e.preventDefault(); navigateTo('home'); }}>Home</a></li>
+                    <li><a href="#" onClick={e => { e.preventDefault(); navigateTo('properties', null, { status: 'For Sale' }); }}>Buy Property</a></li>
+                    <li><a href="#" onClick={e => { e.preventDefault(); navigateTo('properties', null, { status: 'For Rent' }); }}>Rent Property</a></li>
+                    <li><a href="#" onClick={e => { e.preventDefault(); navigateTo('sell'); }}>Sell Property</a></li>
+                  </ul>
+                </div>
+                <div className="footer-col">
+                  <h4 className="footer-heading">Company</h4>
+                  <ul className="footer-links">
+                    <li><a href="#" onClick={e => { e.preventDefault(); navigateTo('portfolio'); }}>Company Portfolio</a></li>
+                    <li><a href="#" onClick={e => { e.preventDefault(); navigateTo('about'); }}>About Us</a></li>
+                    <li><a href="#" onClick={e => { e.preventDefault(); navigateTo('contact'); }}>Contact Us</a></li>
+                    <li><a href="#" onClick={e => { e.preventDefault(); navigateTo('auth'); }}>Sign In / Register</a></li>
+                  </ul>
+                </div>
+                <div className="footer-col">
+                  <h4 className="footer-heading">Head Office</h4>
+                  <p style={{ color: 'rgba(250,249,246,0.85)', fontSize: '0.86rem' }}>Head Office: {settings.office_address || HEAD_OFFICE_ADDRESS}</p>
+                  <p style={{ color: 'var(--gold)', fontSize: '0.86rem', marginTop: 8 }}>{settings.contact_phone}</p>
+                  <p style={{ color: 'rgba(250,249,246,0.75)', fontSize: '0.84rem', marginTop: 4 }}>{settings.contact_email}</p>
+                </div>
+              </div>
+              <div className="footer-bottom">
+                <p className="copyright">© {new Date().getFullYear()} {settings.site_name}. Sample Demo Real Estate Platform (INR ₹).</p>
+              </div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    function PropertyCardItem({ property, isFav, onToggleFav, onSelect }) {
+      const price = formatINR(property.price || 0);
+      const isPlot = (property.propertyType || '').includes('Plot') || (property.propertyType || '').includes('Land');
+      const locLabel = property.locality ? `${property.locality}, ${property.city || property.district}, ${property.state}` : property.location;
+      const areaLabel = property.builtUpArea > 0 ? `${Number(property.builtUpArea).toLocaleString()} sqft` : (property.lotSize || `${property.areaSqFt || '—'} sqft`);
+      return (
+        <article className="property-card" onClick={onSelect} style={{ cursor: 'pointer' }}>
+          <div className="property-card-img-wrap">
+            <img src={property.images?.[0] || FALLBACK_PROPERTIES[0].images[0]} alt={property.title} className="property-card-img" />
+            <div className="property-card-badges">
+              <span className={`badge ${property.status === 'For Rent' ? 'badge-rent' : 'badge-sale'}`}>{property.status}</span>
+              <span className="badge badge-gold">{property.propertyType}</span>
+            </div>
+            <button type="button" className={`property-fav-btn ${isFav ? 'active' : ''}`} onClick={e => { e.stopPropagation(); onToggleFav(); }}>
+              <Icon name="heart" size={17} color={isFav ? '#D63447' : '#646D64'} />
+            </button>
+          </div>
+          <div className="property-card-body">
+            <div className="property-card-price">{price} {property.status === 'For Rent' && <small>/ month</small>}</div>
+            <h3 className="property-card-title">{property.title}</h3>
+            <div className="property-card-location" title={locLabel}><Icon name="map-pin" size={14} /> <span>{locLabel}</span></div>
+            <div className="property-card-specs">
+              {!isPlot && property.bedrooms > 0 ? (
+                <div className="spec-item"><Icon name="bed-double" size={15} /> <span><strong>{property.bedrooms}</strong> Beds</span></div>
+              ) : (
+                <div className="spec-item"><Icon name="maximize-2" size={15} /> <span><strong>{property.lotSize || 'Plot'}</strong></span></div>
+              )}
+              {!isPlot && property.bathrooms > 0 ? (
+                <div className="spec-item"><Icon name="bath" size={15} /> <span><strong>{property.bathrooms}</strong> Baths</span></div>
+              ) : (
+                <div className="spec-item"><span>{property.furnishingStatus || 'Land'}</span></div>
+              )}
+              <div className="spec-item"><Icon name="maximize-2" size={15} /> <span><strong>{areaLabel}</strong></span></div>
+            </div>
+            <div className="property-card-actions">
+              <button type="button" className="btn btn-primary btn-sm btn-view-details" onClick={e => { e.stopPropagation(); onSelect(); }}>
+                <span>Explore Property</span> <Icon name="arrow-right" size={14} />
+              </button>
+              <button type="button" className={`btn btn-secondary btn-sm btn-card-fav ${isFav ? 'is-fav' : ''}`} onClick={e => { e.stopPropagation(); onToggleFav(); }}>
+                <Icon name="heart" size={14} color={isFav ? '#D63447' : 'currentColor'} /> <span>{isFav ? 'Saved' : 'Favourite'}</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      );
+    }
+
+    function HomeView({ properties, favorites, toggleFavorite, navigateTo, settings, reviews, loadPublicData, showToast }) {
+      const [hStatus, setHStatus] = useState('All');
+      const [hCity, setHCity] = useState('All');
+      const [hType, setHType] = useState('All');
+      const [revForm, setRevForm] = useState({ reviewerName: '', reviewerRole: '', rating: 5, comment: '' });
+
+      // Minimum 12 highlighted properties on Homepage
+      const limit = Math.max(12, Number(settings.featured_limit) || 12);
+      const featuredOnly = properties.filter(p => p.featured);
+      const displayProps = [...featuredOnly, ...properties.filter(p => !p.featured)].slice(0, limit);
+      const mdName = settings.admin_display_name || 'Harshavardhan Reddy';
+      const officeAddress = settings.office_address || HEAD_OFFICE_ADDRESS;
+
+      const submitReview = async (e) => {
+        e.preventDefault();
+        try {
+          const r = await fetch('/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(revForm) });
+          if (r.ok) { showToast('Review published!', 'success'); setRevForm({ reviewerName: '', reviewerRole: '', rating: 5, comment: '' }); loadPublicData(); }
+        } catch {}
+      };
+
+      return (
+        <div>
+          <section className="hero-section">
+            <div className="container hero-content">
+              <div className="hero-editorial-grid">
+                <div className="hero-text-wrap">
+                  <span className="eyebrow">{settings.site_name}</span>
+                  <h1 className="hero-title">{settings.tagline}</h1>
+                  <p className="hero-subtitle">
+                    Browse sample homes, apartments, villas, commercial buildings, agricultural land, and plots across 20 South Indian cities and Srikakulam District in Indian Rupees (₹).
+                  </p>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
+                    <button className="btn btn-primary btn-lg" onClick={() => navigateTo('properties')}>Browse All {properties.length} Listings <Icon name="arrow-right" size={16} /></button>
+                    <button className="btn btn-secondary btn-lg" onClick={() => navigateTo('portfolio')}>View Full Portfolio</button>
+                    <span className="demo-notice-bar">Sample Showcase Portfolio (Demo Data)</span>
+                  </div>
+                </div>
+                <div className="hero-image-frame">
+                  <img src="/assets/properties/hero-showcase.jpg" alt="South Indian Residence" className="hero-showcase-img" onError={e => { e.currentTarget.src = FALLBACK_IMG; }} />
+                </div>
+              </div>
+
+              <div className="hero-search-container">
+                <div className="search-tabs">
+                  {['All', 'For Sale', 'For Rent'].map(s => (
+                    <button key={s} className={`search-tab ${hStatus === s ? 'active' : ''}`} onClick={() => setHStatus(s)}>{s === 'All' ? 'All Properties' : s === 'For Sale' ? 'Buy Property' : 'Rent Property'}</button>
+                  ))}
+                </div>
+                <form onSubmit={e => { e.preventDefault(); navigateTo('properties', null, { status: hStatus, city: hCity, type: hType }); }} className="search-form-grid">
+                  <div className="search-field">
+                    <label className="search-label"><Icon name="map-pin" size={14} /> South Indian City / Locality</label>
+                    <select className="search-select" value={hCity} onChange={e => setHCity(e.target.value)}>
+                      <option value="All">All 20+ Locations</option>
+                      <optgroup label="Srikakulam District (HQ)"><option value="Korasavada">Korasavada</option><option value="Tekkali">Tekkali</option><option value="Narasannapeta">Narasannapeta</option><option value="Hiramandalam">Hiramandalam</option></optgroup>
+                      <optgroup label="Andhra Pradesh">{SOUTH_INDIAN_LOCATIONS.filter(l => l.region === 'Andhra Pradesh').map(l => <option key={l.city} value={l.city}>{l.city}</option>)}</optgroup>
+                      <optgroup label="Telangana">{SOUTH_INDIAN_LOCATIONS.filter(l => l.region === 'Telangana').map(l => <option key={l.city} value={l.city}>{l.city}</option>)}</optgroup>
+                      <optgroup label="Other South India">{SOUTH_INDIAN_LOCATIONS.filter(l => l.region === 'Other South India').map(l => <option key={l.city} value={l.city}>{l.label}</option>)}</optgroup>
+                    </select>
+                  </div>
+                  <div className="search-field">
+                    <label className="search-label"><Icon name="building-2" size={14} /> Property Type</label>
+                    <select className="search-select" value={hType} onChange={e => setHType(e.target.value)}>
+                      <option value="All">All 12 Property Types</option>
+                      {PROPERTY_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </div>
+                  <div className="search-field">
+                    <label className="search-label">Portfolio Inventory</label>
+                    <div className="search-input" style={{ display: 'flex', alignItems: 'center', color: 'var(--text-muted)' }}>{properties.length} Demo Listings (₹ INR)</div>
+                  </div>
+                  <div className="search-btn-field"><button type="submit" className="btn btn-primary search-submit-btn"><Icon name="search" size={16} /> Search</button></div>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          {/* 2. HIGHLIGHTS OF SOUTH INDIAN PROPERTIES (MIN 12) */}
+          <section className="section-padding bg-surface-alt">
+            <div className="container">
+              <div className="section-header-flex">
+                <div><span className="eyebrow">Sample Property Collection</span><h2 className="section-title">Highlights of South Indian Properties</h2><p className="section-subtitle">Featuring {displayProps.length} sample sale and rental properties across Andhra Pradesh, Telangana, Bengaluru, and Chennai.</p></div>
+                <button className="btn btn-secondary" onClick={() => navigateTo('properties')}>Browse All {properties.length} <Icon name="arrow-right" size={14} /></button>
+              </div>
+              <div className="properties-grid">
+                {displayProps.map(p => <PropertyCardItem key={p.id} property={p} isFav={favorites.includes(p.id)} onToggleFav={() => toggleFavorite(p.id)} onSelect={() => navigateTo('details', p.id)} />)}
+              </div>
+              <div style={{ marginTop: '2.25rem', textAlign: 'center', display: 'flex', justifyContent: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
+                <button className="btn btn-primary" onClick={() => navigateTo('properties')}>Browse All {properties.length} Properties</button>
+                <button className="btn btn-secondary" onClick={() => navigateTo('portfolio')}>View Full Portfolio</button>
+              </div>
+            </div>
+          </section>
+
+          {/* 3. 20 SOUTH INDIAN LOCATIONS (NATURAL PHOTOGRAPHS) */}
+          <section className="section-padding">
+            <div className="container">
+              <div className="section-title-wrap"><span className="eyebrow">Andhra Pradesh • Telangana • South India</span><h2>Explore 20 South Indian Property Markets</h2></div>
+              <div className="locations-grid">
+                {POPULAR_CITIES.map((loc, idx) => {
+                  const cnt = properties.filter(p => (p.city || '').toLowerCase() === loc.city.toLowerCase()).length;
+                  return (
+                    <div key={idx} className="location-card" onClick={() => navigateTo('properties', null, { city: loc.city })} style={{ cursor: 'pointer' }}>
+                      <div className="location-card-img-box"><img src={loc.image} alt={loc.name} className="location-card-img" /></div>
+                      <div className="location-card-body">
+                        <div>
+                          <span className="location-count-badge">{loc.state} • {cnt} Demo Listing{cnt === 1 ? '' : 's'}</span>
+                          <h3 className="location-name">{loc.city}</h3>
+                          <p className="location-tagline">{loc.tagline}</p>
+                        </div>
+                        <div className="location-arrow-circle"><Icon name="arrow-right" size={16} /></div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="cities-chip-directory">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <h3 className="font-serif" style={{ fontSize: '1.2rem' }}>All 20 South Indian Locations + Srikakulam District</h3>
+                  <button className="btn btn-secondary btn-sm" onClick={() => navigateTo('portfolio')}>View Full Portfolio</button>
+                </div>
+                <div className="cities-chip-list">
+                  <button className="city-directory-chip" onClick={() => navigateTo('properties', null, { locality: 'Korasavada' })}><Icon name="map-pin" size={13} /> <span>Korasavada (Srikakulam HQ)</span></button>
+                  {SOUTH_INDIAN_LOCATIONS.map(l => (
+                    <button key={l.city} className="city-directory-chip" onClick={() => navigateTo('properties', null, { city: l.city })}>
+                      <Icon name="map-pin" size={13} /> <span>{l.city}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 4. COMPACT PORTFOLIO SECTION */}
+          <section className="section-padding bg-surface-alt" id="about-arunodaya-portfolio">
+            <div className="container">
+              <div className="section-title-wrap" style={{ marginBottom: '2rem' }}>
+                <span className="eyebrow">Company Portfolio</span>
+                <h2>About {settings.site_name}</h2>
+              </div>
+              <div className="portfolio-section-grid">
+                <div className="portfolio-details-card">
+                  <span className="eyebrow">Overview & Services</span>
+                  <h3 className="font-serif" style={{ marginBottom: '0.6rem' }}>South Indian Real Estate Consultancy</h3>
+                  <p style={{ fontSize: '0.94rem', lineHeight: 1.7 }}>
+                    {settings.site_name} helps clients evaluate homes, apartments, villas, commercial spaces, agricultural land, and plots across Andhra Pradesh, Telangana, Bengaluru, and Chennai.
+                  </p>
+                  <div className="portfolio-vm-grid">
+                    <div className="portfolio-vm-box"><h4>Our Vision</h4><p>Helping clients discover suitable property opportunities through transparency and dependable details.</p></div>
+                    <div className="portfolio-vm-box"><h4>Our Mission</h4><p>Making property discovery, buying, selling, and renting simpler across cities and mandals.</p></div>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                    <button className="btn btn-primary btn-sm" onClick={() => navigateTo('portfolio')}>View Full Portfolio</button>
+                    <button className="btn btn-secondary btn-sm" onClick={() => navigateTo('about')}>About Us</button>
+                    <button className="btn btn-secondary btn-sm" onClick={() => navigateTo('contact')}>Contact Us</button>
+                  </div>
+                </div>
+
+                <aside className="md-profile-card">
+                  <div>
+                    <div className="md-profile-top">
+                      <div className="md-avatar-badge">HR</div>
+                      <div>
+                        <span className="md-designation">Managing Director</span>
+                        <h3 className="font-serif" style={{ fontSize: '1.45rem', margin: '0.1rem 0' }}>{mdName}</h3>
+                        <div className="md-company">{settings.site_name}</div>
+                      </div>
+                    </div>
+                    <p style={{ fontSize: '0.9rem', lineHeight: 1.65 }}>Overseeing client support, inquiry handling, and South Indian property listings from our Srikakulam District head office.</p>
+                    <div className="md-focus-box">
+                      <div style={{ fontWeight: 700, color: 'var(--primary)', marginBottom: '0.3rem' }}><Icon name="building-2" size={14} /> Head Office</div>
+                      <p style={{ fontSize: '0.84rem', margin: 0 }}>{officeAddress}</p>
+                    </div>
+                  </div>
+                  <div className="agent-contact-lines" style={{ paddingTop: '0.8rem', paddingBottom: 0, borderBottom: 'none' }}>
+                    <div className="agent-contact-row"><Icon name="phone" size={14} color="var(--primary)" /> <span>{settings.contact_phone}</span></div>
+                    <div className="agent-contact-row"><Icon name="mail" size={14} color="var(--primary)" /> <span>{settings.contact_email}</span></div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </section>
+
+          {reviews.length > 0 && (
+            <section className="section-padding">
+              <div className="container">
+                <div className="section-title-wrap"><span className="eyebrow">Feedback</span><h2>Client Reviews</h2></div>
+                <div className="testimonials-grid">
+                  {reviews.slice(0, 3).map(r => (
+                    <div key={r.id} className="testimonial-card">
+                      <div className="testimonial-stars">{[...Array(Number(r.rating) || 5)].map((_, i) => <Icon key={i} name="star" size={15} />)}</div>
+                      <p className="testimonial-quote">"{r.comment}"</p>
+                      <div className="testimonial-author">
+                        <img src={r.avatar || FALLBACK_IMG} alt={r.reviewer_name} className="author-avatar" onError={e => { e.currentTarget.src = FALLBACK_IMG; }} />
+                        <div><h4 className="author-name">{r.reviewer_name}</h4><p className="author-role">{r.reviewer_role}</p></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {settings.allow_public_reviews !== 'false' && (
+                  <div className="review-submit-box">
+                    <h3 className="font-serif" style={{ marginBottom: '0.8rem' }}>Share Your Feedback</h3>
+                    <form onSubmit={submitReview} className="review-inline-form">
+                      <input type="text" required placeholder="Your Name *" className="form-input" value={revForm.reviewerName} onChange={e => setRevForm({ ...revForm, reviewerName: e.target.value })} />
+                      <input type="text" placeholder="City / Role" className="form-input" value={revForm.reviewerRole} onChange={e => setRevForm({ ...revForm, reviewerRole: e.target.value })} />
+                      <select className="form-select" value={revForm.rating} onChange={e => setRevForm({ ...revForm, rating: Number(e.target.value) })}><option value={5}>5 Stars</option><option value={4}>4 Stars</option><option value={3}>3 Stars</option></select>
+                      <input type="text" required placeholder="Your feedback *" className="form-input" style={{ gridColumn: 'span 2' }} value={revForm.comment} onChange={e => setRevForm({ ...revForm, comment: e.target.value })} />
+                      <button type="submit" className="btn btn-primary">Post Review</button>
+                    </form>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+        </div>
+      );
+    }
+
+    function PropertiesView({ properties, favorites, toggleFavorite, navigateTo, filterParams, setFilterParams }) {
+      const states = [...new Set(properties.map(p => p.state).filter(Boolean))].sort();
+      const districts = [...new Set(properties.filter(p => filterParams.state === 'All' || p.state === filterParams.state).map(p => p.district).filter(Boolean))].sort();
+      const cities = [...new Set(properties.filter(p => (filterParams.state === 'All' || p.state === filterParams.state) && (filterParams.district === 'All' || p.district === filterParams.district)).map(p => p.city).filter(Boolean))].sort();
+      const mandals = [...new Set(properties.filter(p => (filterParams.state === 'All' || p.state === filterParams.state) && (filterParams.district === 'All' || p.district === filterParams.district) && (filterParams.city === 'All' || p.city === filterParams.city)).map(p => p.mandal).filter(Boolean))].sort();
+      const localities = [...new Set(properties.filter(p => (filterParams.state === 'All' || p.state === filterParams.state) && (filterParams.district === 'All' || p.district === filterParams.district) && (filterParams.city === 'All' || p.city === filterParams.city) && (filterParams.mandal === 'All' || p.mandal === filterParams.mandal)).map(p => p.locality).filter(Boolean))].sort();
+
+      const filtered = properties.filter(p => {
+        if (filterParams.search) {
+          const q = filterParams.search.toLowerCase();
+          const fields = [p.title, p.location, p.locality, p.mandal, p.district, p.city, p.state, p.propertyType];
+          if (!fields.some(f => (f || '').toLowerCase().includes(q))) return false;
+        }
+        if (filterParams.status !== 'All' && p.status !== filterParams.status) return false;
+        if (filterParams.type !== 'All' && (p.propertyType || '').toLowerCase() !== filterParams.type.toLowerCase()) return false;
+        if (filterParams.state !== 'All' && p.state !== filterParams.state) return false;
+        if (filterParams.district !== 'All' && p.district !== filterParams.district) return false;
+        if (filterParams.city !== 'All' && (p.city || '').toLowerCase() !== filterParams.city.toLowerCase() && !(p.location || '').toLowerCase().includes(filterParams.city.toLowerCase())) return false;
+        if (filterParams.mandal !== 'All' && p.mandal !== filterParams.mandal) return false;
+        if (filterParams.locality !== 'All' && p.locality !== filterParams.locality) return false;
+        if (filterParams.minPrice && p.price < Number(filterParams.minPrice)) return false;
+        if (filterParams.maxPrice && p.price > Number(filterParams.maxPrice)) return false;
+        return true;
+      }).sort((a, b) => {
+        if (filterParams.sortBy === 'price-asc') return a.price - b.price;
+        if (filterParams.sortBy === 'price-desc') return b.price - a.price;
+        return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
+      });
+
+      return (
+        <div className="page-wrapper properties-page">
+          <div className="page-header-banner">
+            <div className="container">
+              <span className="eyebrow eyebrow-light">Sample Portfolio (₹ INR)</span>
+              <h1 className="banner-title">{filterParams.status === 'For Sale' ? 'Buy Property' : filterParams.status === 'For Rent' ? 'Rent Property' : 'All South Indian Sample Properties'}</h1>
+            </div>
+          </div>
+          <div className="container" style={{ marginTop: '-2.25rem' }}>
+            <div className="filter-bar-wrapper">
+              <div className="filter-top-bar">
+                <div className="filter-search-box">
+                  <Icon name="search" size={18} className="filter-search-icon" />
+                  <input type="text" placeholder="Search locality (Korasavada, Benz Circle...), mandal, city or property..." value={filterParams.search} onChange={e => setFilterParams({ ...filterParams, search: e.target.value })} className="filter-search-input" />
+                </div>
+                <select className="form-select filter-sort-select" value={filterParams.sortBy} onChange={e => setFilterParams({ ...filterParams, sortBy: e.target.value })}>
+                  <option value="featured">Highlighted First</option><option value="price-asc">Price (₹): Low to High</option><option value="price-desc">Price (₹): High to Low</option>
+                </select>
+                <button className="btn btn-secondary btn-sm" onClick={() => setFilterParams({ search: '', status: 'All', type: 'All', state: 'All', district: 'All', city: 'All', mandal: 'All', locality: 'All', minPrice: '', maxPrice: '', sortBy: 'featured' })}>Reset</button>
+              </div>
+              <div className="filter-secondary-grid" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))' }}>
+                <div className="filter-field"><label className="filter-field-label">1. State</label><select className="form-select" value={filterParams.state} onChange={e => setFilterParams({ ...filterParams, state: e.target.value, district: 'All', city: 'All', mandal: 'All', locality: 'All' })}><option value="All">All States</option>{states.map(s => <option key={s} value={s}>{s}</option>)}</select></div>
+                <div className="filter-field"><label className="filter-field-label">2. District</label><select className="form-select" value={filterParams.district} onChange={e => setFilterParams({ ...filterParams, district: e.target.value, city: 'All', mandal: 'All', locality: 'All' })}><option value="All">All Districts</option>{districts.map(d => <option key={d} value={d}>{d}</option>)}</select></div>
+                <div className="filter-field"><label className="filter-field-label">3. City / Town</label><select className="form-select" value={filterParams.city} onChange={e => setFilterParams({ ...filterParams, city: e.target.value, mandal: 'All', locality: 'All' })}><option value="All">All Cities</option>{cities.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
+                <div className="filter-field"><label className="filter-field-label">4. Mandal</label><select className="form-select" value={filterParams.mandal} onChange={e => setFilterParams({ ...filterParams, mandal: e.target.value, locality: 'All' })}><option value="All">All Mandals</option>{mandals.map(m => <option key={m} value={m}>{m}</option>)}</select></div>
+                <div className="filter-field"><label className="filter-field-label">5. Locality</label><select className="form-select" value={filterParams.locality} onChange={e => setFilterParams({ ...filterParams, locality: e.target.value })}><option value="All">All Localities</option>{localities.map(l => <option key={l} value={l}>{l}</option>)}</select></div>
+              </div>
+              <div className="filter-secondary-grid" style={{ gridTemplateColumns: '1fr 1.2fr 1.2fr' }}>
+                <div className="filter-field">
+                  <span className="filter-field-label">Sale / Rent</span>
+                  <div className="filter-pill-group">{['All', 'For Sale', 'For Rent'].map(s => <button key={s} className={`filter-pill ${filterParams.status === s ? 'active' : ''}`} onClick={() => setFilterParams({ ...filterParams, status: s })}>{s}</button>)}</div>
+                </div>
+                <div className="filter-field">
+                  <label className="filter-field-label">Property Type</label>
+                  <select className="form-select" value={filterParams.type} onChange={e => setFilterParams({ ...filterParams, type: e.target.value })}><option value="All">All 12 Property Types</option>{PROPERTY_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select>
+                </div>
+                <div className="filter-field">
+                  <label className="filter-field-label">Price Range (₹)</label>
+                  <div className="price-inputs-row">
+                    <input type="number" placeholder="Min ₹" className="form-input form-input-sm" value={filterParams.minPrice} onChange={e => setFilterParams({ ...filterParams, minPrice: e.target.value })} />
+                    <span>–</span>
+                    <input type="number" placeholder="Max ₹" className="form-input form-input-sm" value={filterParams.maxPrice} onChange={e => setFilterParams({ ...filterParams, maxPrice: e.target.value })} />
+                  </div>
+                </div>
+              </div>
+              <div className="filter-results-info"><span className="results-count-text">Showing <strong>{filtered.length}</strong> sample properties (₹ INR)</span></div>
+            </div>
+            <div className="properties-grid">
+              {filtered.map(p => <PropertyCardItem key={p.id} property={p} isFav={favorites.includes(p.id)} onToggleFav={() => toggleFavorite(p.id)} onSelect={() => navigateTo('details', p.id)} />)}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function DetailsView({ property, favorites, toggleFavorite, showToast, token, settings }) {
+      const [modalOpen, setModalOpen] = useState(false);
+      const [lightboxOpen, setLightboxOpen] = useState(false);
+      const [imgIdx, setImgIdx] = useState(0);
+      const [galCat, setGalCat] = useState('All Views');
+      const [inq, setInq] = useState({ name: '', email: '', phone: '', tourDate: '', tourType: 'In-Person Private Tour', message: '' });
+
+      useEffect(() => { setImgIdx(0); setGalCat('All Views'); setLightboxOpen(false); }, [property?.id]);
+
+      const inferCat = (lbl = '', cat = '') => {
+        if (cat) return cat;
+        const l = lbl.toLowerCase();
+        if (l.includes('exterior') || l.includes('elevation') || l.includes('front') || l.includes('side view')) return 'Exterior';
+        if (l.includes('living') || l.includes('lounge') || l.includes('reception') || l.includes('workspace') || l.includes('hallway')) return 'Living Room';
+        if (l.includes('bedroom') || l.includes('suite')) return 'Bedrooms';
+        if (l.includes('kitchen')) return 'Kitchen';
+        if (l.includes('dining') || l.includes('restaurant')) return 'Dining';
+        if (l.includes('balcony') || l.includes('terrace')) return 'Balcony';
+        if (l.includes('bath') || l.includes('washroom')) return 'Bathrooms';
+        return 'Other Views';
+      };
+
+      const gallery = ((property.gallery && property.gallery.length > 0)
+        ? property.gallery
+        : (property.images || [FALLBACK_IMG]).map((url, idx) => ({ label: `View ${idx + 1}`, url }))
+      ).map(g => ({ ...g, category: inferCat(g.label, g.category) }));
+      const GAL_CATS = ['All Views', 'Exterior', 'Living Room', 'Bedrooms', 'Kitchen', 'Dining', 'Balcony', 'Bathrooms', 'Other Views'];
+      const effectiveGallery = galCat === 'All Views' ? gallery : (gallery.filter(g => g.category === galCat).length ? gallery.filter(g => g.category === galCat) : gallery);
+      const activeSlide = effectiveGallery[imgIdx] || effectiveGallery[0];
+      const isFav = favorites.includes(property.id);
+      const isPlot = (property.propertyType || '').includes('Plot') || (property.propertyType || '').includes('Land');
+      const price = formatINR(property.price || 0);
+      const contactPhone = settings.contact_phone || PRIMARY_PHONE;
+      const digitsOnly = contactPhone.replace(/[^0-9]/g, '');
+      const waNumber = digitsOnly.length === 10 ? `91${digitsOnly}` : digitsOnly;
+      const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(`Hello Arunodaya Luxury Real Estate, I am interested in "${property.title}" (${property.id}).`)}`;
+
+      const hasCoords = Boolean(property.hasVerifiedCoordinates && property.latitude !== null && property.longitude !== null);
+      const fullAddr = property.address || [property.streetArea, property.locality, property.mandal, property.district, property.state, property.pinCode].filter(Boolean).join(', ') || property.location;
+
+      const submitInq = async (e) => {
+        e.preventDefault();
+        try {
+          const hdr = { 'Content-Type': 'application/json' };
+          if (token) hdr.Authorization = `Bearer ${token}`;
+          const r = await fetch('/api/inquiries', {
+            method: 'POST', headers: hdr,
+            body: JSON.stringify({ propertyId: property.id, propertyTitle: property.title, inquiryType: 'Buyer', senderName: inq.name, senderEmail: inq.email, senderPhone: inq.phone, tourDate: inq.tourDate, tourType: inq.tourType, message: inq.message })
+          });
+          if (r.ok) { showToast('Inquiry sent!', 'success'); setModalOpen(false); }
+        } catch {}
+      };
+
+      return (
+        <div className="page-wrapper property-details-page">
+          <div className="container" style={{ marginTop: '2rem' }}>
+            <div className="details-header-bar">
+              <div>
+                <div className="details-badge-row" style={{ flexWrap: 'wrap' }}><span className="badge badge-sale">{property.status}</span><span className="badge badge-gold">{property.propertyType}</span><span className="badge" style={{ background: 'var(--surface-alt)', color: 'var(--primary)' }}>ID: {property.id}</span><span className="demo-notice-bar">Sample Demo Listing</span></div>
+                <h1 className="details-main-title">{property.title}</h1>
+                <div className="details-location"><Icon name="map-pin" size={16} /> <span>{fullAddr}</span></div>
+              </div>
+              <div className="details-header-actions">
+                <div className="details-price-tag font-serif">{price} {property.status === 'For Rent' && <small>/ month</small>}</div>
+                <div className="details-btn-group">
+                  <button className={`btn btn-secondary ${isFav ? 'is-fav' : ''}`} onClick={() => toggleFavorite(property.id)}><Icon name="heart" size={16} color={isFav ? '#D63447' : 'currentColor'} /> {isFav ? 'Saved to Favourites' : 'Save to Favourites'}</button>
+                  <button className="btn btn-primary" onClick={() => setModalOpen(true)}><Icon name="mail" size={16} /> Contact Owner</button>
+                </div>
+              </div>
+            </div>
+
+            <div className="details-gallery-wrap">
+              <div className="gallery-category-tabs">
+                {GAL_CATS.map(c => {
+                  const cnt = c === 'All Views' ? gallery.length : gallery.filter(g => g.category === c).length;
+                  if (c !== 'All Views' && cnt === 0) return null;
+                  return <button key={c} className={`gallery-cat-pill ${galCat === c ? 'active' : ''}`} onClick={() => { setGalCat(c); setImgIdx(0); }}><span>{c}</span><span className="gallery-cat-count">{cnt}</span></button>;
+                })}
+              </div>
+              <div className="gallery-main-view">
+                <img src={activeSlide?.url} alt={activeSlide?.label} className="gallery-main-img" onClick={() => setLightboxOpen(true)} />
+                <span className="gallery-view-label-badge">{activeSlide?.label}</span>
+                <button className="gallery-fullscreen-btn" onClick={() => setLightboxOpen(true)}>Full Screen</button>
+                {effectiveGallery.length > 1 && (
+                  <>
+                    <button className="gallery-nav-btn prev-btn" onClick={() => setImgIdx((imgIdx - 1 + effectiveGallery.length) % effectiveGallery.length)}><Icon name="arrow-left" size={18} /></button>
+                    <button className="gallery-nav-btn next-btn" onClick={() => setImgIdx((imgIdx + 1) % effectiveGallery.length)}><Icon name="arrow-right" size={18} /></button>
+                    <div className="gallery-counter">{imgIdx + 1} / {effectiveGallery.length}</div>
+                  </>
+                )}
+              </div>
+              {effectiveGallery.length > 1 && (
+                <div className="gallery-thumbs-row">
+                  {effectiveGallery.map((g, idx) => (
+                    <button key={idx} className={`gallery-thumb-btn ${idx === imgIdx ? 'active' : ''}`} onClick={() => setImgIdx(idx)}>
+                      <img src={g.url} alt={g.label} className="gallery-thumb-img" />
+                      <span className="gallery-thumb-caption">{g.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="details-layout-grid">
+              <div className="details-left-col">
+                <div className="details-card-section">
+                  <h3 className="section-heading font-serif">Property Overview</h3>
+                  <p className="details-description-text">{property.description}</p>
+                  <div className="details-extra-specs">
+                    {!isPlot && property.bedrooms > 0 && <div className="extra-spec-pill"><strong>Bedrooms:</strong> {property.bedrooms}</div>}
+                    {!isPlot && property.bathrooms > 0 && <div className="extra-spec-pill"><strong>Bathrooms:</strong> {property.bathrooms}</div>}
+                    <div className="extra-spec-pill"><strong>Site / Plot Area:</strong> {property.lotSize}</div>
+                    <div className="extra-spec-pill"><strong>Furnishing:</strong> {property.furnishingStatus || 'Semi-Furnished'}</div>
+                  </div>
+                </div>
+                <div className="details-card-section"><h3 className="section-heading font-serif">Amenities</h3><div className="amenities-grid">{(property.amenities || []).map((a, i) => <div key={i} className="amenity-chip"><Icon name="check" size={16} color="var(--primary)" /> <span>{a}</span></div>)}</div></div>
+
+                <div className="details-card-section">
+                  <h3 className="section-heading font-serif"><Icon name="map-pin" size={18} color="var(--primary)" /> Property Location & Address</h3>
+                  <p style={{ fontWeight: 600, marginBottom: '0.6rem' }}>{fullAddr}</p>
+                  <div className="address-grid-rows">
+                    <div className="address-info-cell"><span>Locality / Village</span><strong>{property.locality || '—'}</strong></div>
+                    <div className="address-info-cell"><span>Mandal</span><strong>{property.mandal || '—'}</strong></div>
+                    <div className="address-info-cell"><span>City / Town</span><strong>{property.city || '—'}</strong></div>
+                    <div className="address-info-cell"><span>District</span><strong>{property.district || '—'}</strong></div>
+                    <div className="address-info-cell"><span>State</span><strong>{property.state || '—'}</strong></div>
+                    <div className="address-info-cell"><span>PIN Code</span><strong>{property.pinCode || 'Not Provided (Sample)'}</strong></div>
+                  </div>
+                  {hasCoords ? (
+                    <div className="map-frame-box">
+                      <iframe title="Property Map" src={`https://www.openstreetmap.org/export/embed.html?bbox=${property.longitude - 0.015}%2C${property.latitude - 0.015}%2C${property.longitude + 0.015}%2C${property.latitude + 0.015}&layer=mapnik&marker=${property.latitude}%2C${property.longitude}`} className="map-iframe" />
+                      <div style={{ padding: '0.75rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span>Verified Coordinates: {property.latitude}, {property.longitude}</span>
+                        <a href={`https://www.google.com/maps/search/?api=1&query=${property.latitude},${property.longitude}`} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">View on Google Maps</a>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="approx-map-card">
+                      <div>
+                        <strong>Approximate Sample Location ({property.locality || property.city}, {property.mandal || property.district})</strong>
+                        <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: 4 }}>Exact street PIN and GPS coordinates are only plotted when supplied by Admin.</p>
+                      </div>
+                      <span className="demo-notice-bar">Approximate Locality</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="details-right-col">
+                <div className="agent-card-sticky">
+                  <span className="eyebrow">Direct Property Advisory</span>
+                  <div className="agent-profile-header"><div className="md-avatar-badge">HR</div><div><h4 className="agent-profile-name font-serif">Harshavardhan Reddy</h4><p className="agent-profile-agency">Managing Director • Arunodaya Luxury Real Estate</p></div></div>
+                  <div className="agent-contact-lines"><div className="agent-contact-row"><Icon name="phone" size={15} /> {contactPhone}</div><div className="agent-contact-row"><Icon name="mail" size={15} /> {settings.contact_email || PRIMARY_EMAIL}</div></div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', marginTop: '1rem' }}>
+                    <button className="btn btn-primary" style={{ width: '100%' }} onClick={() => setModalOpen(true)}>Contact Admin</button>
+                    <a href={`tel:${digitsOnly}`} className="btn btn-secondary" style={{ width: '100%' }}>Call Now ({contactPhone})</a>
+                    <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn btn-gold" style={{ width: '100%' }}>WhatsApp Enquiry</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {lightboxOpen && (
+            <div className="lightbox-overlay" onClick={() => setLightboxOpen(false)}>
+              <div className="lightbox-top-bar" onClick={e => e.stopPropagation()}>
+                <div><strong>{property.title}</strong> — <span style={{ color: 'var(--gold)' }}>{activeSlide?.label}</span> ({imgIdx + 1} / {effectiveGallery.length})</div>
+                <button className="btn btn-secondary btn-sm" onClick={() => setLightboxOpen(false)}>Close</button>
+              </div>
+              <div className="lightbox-stage" onClick={e => e.stopPropagation()}>
+                {effectiveGallery.length > 1 && <button className="gallery-nav-btn prev-btn" onClick={() => setImgIdx((imgIdx - 1 + effectiveGallery.length) % effectiveGallery.length)}><Icon name="arrow-left" size={20} /></button>}
+                <img src={activeSlide?.url} alt={activeSlide?.label} className="lightbox-img" />
+                {effectiveGallery.length > 1 && <button className="gallery-nav-btn next-btn" onClick={() => setImgIdx((imgIdx + 1) % effectiveGallery.length)}><Icon name="arrow-right" size={20} /></button>}
+              </div>
+            </div>
+          )}
+
+          {modalOpen && (
+            <div className="modal-overlay" onClick={() => setModalOpen(false)}>
+              <div className="modal-content" onClick={e => e.stopPropagation()}>
+                <div className="modal-header"><h3 className="font-serif">Contact Owner — {price}</h3><button onClick={() => setModalOpen(false)}><Icon name="x" size={18} /></button></div>
+                <form onSubmit={submitInq} className="modal-body">
+                  <div className="form-group"><label className="form-label">Full Name *</label><input type="text" required className="form-input" value={inq.name} onChange={e => setInq({ ...inq, name: e.target.value })} /></div>
+                  <div className="form-row-2">
+                    <div className="form-group"><label className="form-label">Email *</label><input type="email" required className="form-input" value={inq.email} onChange={e => setInq({ ...inq, email: e.target.value })} /></div>
+                    <div className="form-group"><label className="form-label">Phone</label><input type="tel" className="form-input" value={inq.phone} onChange={e => setInq({ ...inq, phone: e.target.value })} /></div>
+                  </div>
+                  <div className="form-group"><label className="form-label">Message *</label><textarea rows={3} required className="form-textarea" value={inq.message} onChange={e => setInq({ ...inq, message: e.target.value })} /></div>
+                  <div className="modal-footer" style={{ borderTop: 'none', padding: 0 }}><button type="button" className="btn btn-secondary" onClick={() => setModalOpen(false)}>Cancel</button><button type="submit" className="btn btn-primary">Send Inquiry</button></div>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function PortfolioView({ properties, favorites, toggleFavorite, settings, navigateTo }) {
+      const mdName = settings.admin_display_name || 'Harshavardhan Reddy';
+      const headOffice = settings.office_address || HEAD_OFFICE_ADDRESS;
+      const sample = properties.slice(0, 6);
+      return (
+        <div className="page-wrapper portfolio-page">
+          <div className="page-header-banner">
+            <div className="container">
+              <span className="eyebrow eyebrow-light">Corporate Real Estate Portfolio</span>
+              <h1 className="banner-title">{settings.site_name}</h1>
+              <p className="banner-sub">Residential, commercial, rental, hospitality, and land opportunities across South India.</p>
+              <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', marginTop: '1.25rem' }}>
+                <button className="btn btn-outline-white btn-sm" onClick={() => navigateTo('home')}>Back to Home</button>
+                <button className="btn btn-gold btn-sm" onClick={() => navigateTo('properties')}>Browse All Properties</button>
+              </div>
+            </div>
+          </div>
+
+          <section className="section-padding">
+            <div className="container">
+              <div className="portfolio-section-grid">
+                <div className="portfolio-details-card">
+                  <span className="eyebrow">Company Introduction & Overview</span>
+                  <h2 className="font-serif" style={{ marginBottom: '0.65rem' }}>Serving South Indian Homebuyers & Investors</h2>
+                  <p style={{ fontSize: '0.96rem', lineHeight: 1.75 }}>
+                    {settings.site_name} operates from its Head Office at {headOffice}, connecting clients with homes, apartments, villas, commercial floors, farmhouses, hotels, plots, and agricultural land across 20 South Indian centres.
+                  </p>
+                  <div className="portfolio-vm-grid">
+                    <div className="portfolio-vm-box"><h4>Our Vision</h4><p>Deliver clear locality details and honest Indian Rupee benchmarks across South India.</p></div>
+                    <div className="portfolio-vm-box"><h4>Our Mission</h4><p>Simplify property discovery, buying, selling, and renting through attentive client service.</p></div>
+                  </div>
+                </div>
+                <div className="md-profile-card">
+                  <div>
+                    <div className="md-profile-top">
+                      <div className="md-avatar-badge">HR</div>
+                      <div><span className="md-designation">Managing Director</span><h3 className="font-serif">{mdName}</h3><div className="md-company">{settings.site_name}</div></div>
+                    </div>
+                    <p style={{ fontSize: '0.9rem' }}>Guiding residential, commercial, plot, land, and rental operations from Srikakulam District across Andhra Pradesh, Telangana, Bengaluru, and Chennai.</p>
+                    <div className="md-focus-box"><strong>Head Office</strong><p style={{ margin: '4px 0 0 0' }}>{headOffice}</p></div>
+                  </div>
+                  <div style={{ fontSize: '0.86rem' }}><strong>Contact:</strong> {settings.contact_phone} • {settings.contact_email}</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="section-padding bg-surface-alt">
+            <div className="container">
+              <div className="section-title-wrap"><h2>Our Services & Property Divisions</h2></div>
+              <div className="portfolio-divisions-grid">
+                <div className="portfolio-division-card"><h3>Residential Properties</h3><p>2 BHK & 3 BHK flats, independent homes, and duplex houses across growing residential colonies.</p></div>
+                <div className="portfolio-division-card"><h3>Commercial Properties</h3><p>Standalone commercial buildings, showroom floors, and corporate office spaces.</p></div>
+                <div className="portfolio-division-card"><h3>Luxury Properties</h3><p>4 BHK villas, penthouses, hospitality hotels, and weekend farmhouses.</p></div>
+                <div className="portfolio-division-card"><h3>Rental Services</h3><p>Affordable, mid-range, and executive rentals across apartments, homes, and offices.</p></div>
+                <div className="portfolio-division-card"><h3>Land & Plot Investments</h3><p>Residential layout plots and agricultural land parcels with locality and mandal details.</p></div>
+                <div className="portfolio-division-card"><h3>Our Core Values</h3><p>Transparency, accountability, regional focus, and respectful consultation.</p></div>
+              </div>
+            </div>
+          </section>
+
+          <section className="section-padding">
+            <div className="container">
+              <div className="section-header-flex"><h2>Our Property Collection</h2><button className="btn btn-primary btn-sm" onClick={() => navigateTo('properties')}>View All {properties.length}</button></div>
+              <div className="properties-grid">
+                {sample.map(p => <PropertyCardItem key={p.id} property={p} isFav={favorites.includes(p.id)} onToggleFav={() => toggleFavorite(p.id)} onSelect={() => navigateTo('details', p.id)} />)}
+              </div>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    function SellView({ showToast }) {
+      const [form, setForm] = useState({ sellerName: '', sellerEmail: '', sellerPhone: '', propertyTitle: '', propertyType: 'Independent House', location: 'Korasavada, Pathapatnam, Andhra Pradesh', expectedPrice: '', bedrooms: 3, bathrooms: 3, areaSqFt: 2000, description: '' });
+      const [done, setDone] = useState(false);
+
+      const submitSell = async (e) => {
+        e.preventDefault();
+        try {
+          const r = await fetch('/api/seller-inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
+          if (!r.ok) throw new Error('Submission failed.');
+          setDone(true); showToast('Submitted to Admin for review!', 'success');
+        } catch (err) { showToast(err.message, 'error'); }
+      };
+
+      return (
+        <div className="page-wrapper">
+          <div className="page-header-banner"><div className="container"><span className="eyebrow eyebrow-light">Seller Submissions</span><h1 className="banner-title">Sell Property With Arunodaya</h1></div></div>
+          <div className="container" style={{ marginTop: '-2.25rem' }}>
+            <div className="details-card-section" style={{ maxWidth: 820, margin: '0 auto' }}>
+              {done ? (
+                <div style={{ textAlign: 'center', padding: '2rem' }}>
+                  <h2 className="font-serif">Property Submitted for Approval</h2>
+                  <p style={{ margin: '1rem 0' }}>Your property details have been logged in Seller Inquiries for Admin review.</p>
+                  <button className="btn btn-primary" onClick={() => setDone(false)}>Submit Another</button>
+                </div>
+              ) : (
+                <form onSubmit={submitSell}>
+                  <h2 className="font-serif" style={{ marginBottom: '1.2rem' }}>Seller Submission Form (INR ₹)</h2>
+                  <div className="form-row-3">
+                    <div className="form-group"><label className="form-label">Owner Name *</label><input type="text" required className="form-input" value={form.sellerName} onChange={e => setForm({ ...form, sellerName: e.target.value })} /></div>
+                    <div className="form-group"><label className="form-label">Email *</label><input type="email" required className="form-input" value={form.sellerEmail} onChange={e => setForm({ ...form, sellerEmail: e.target.value })} /></div>
+                    <div className="form-group"><label className="form-label">Phone</label><input type="tel" className="form-input" value={form.sellerPhone} onChange={e => setForm({ ...form, sellerPhone: e.target.value })} /></div>
+                  </div>
+                  <div className="form-row-2">
+                    <div className="form-group"><label className="form-label">Property Title *</label><input type="text" required className="form-input" value={form.propertyTitle} onChange={e => setForm({ ...form, propertyTitle: e.target.value })} /></div>
+                    <div className="form-group"><label className="form-label">Expected Price (₹ INR) *</label><input type="number" required className="form-input" placeholder="e.g. 4500000" value={form.expectedPrice} onChange={e => setForm({ ...form, expectedPrice: e.target.value })} /></div>
+                  </div>
+                  <div className="form-row-2">
+                    <div className="form-group"><label className="form-label">Property Type</label><select className="form-select" value={form.propertyType} onChange={e => setForm({ ...form, propertyType: e.target.value })}>{PROPERTY_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
+                    <div className="form-group"><label className="form-label">Locality, Mandal, District & State *</label><input type="text" required className="form-input" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} /></div>
+                  </div>
+                  <div className="form-group"><label className="form-label">Description</label><textarea rows={3} className="form-textarea" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} /></div>
+                  <button type="submit" className="btn btn-primary btn-lg">Submit Property for Approval</button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function FavoritesView({ properties, favorites, toggleFavorite, setFavorites, favStorageKey, currentUser, navigateTo, showToast }) {
+      const list = properties.filter(p => favorites.includes(p.id));
+      return (
+        <div className="page-wrapper">
+          <div className="page-header-banner">
+            <div className="container">
+              <span className="eyebrow eyebrow-light">{currentUser ? `${currentUser.name}'s Collection` : 'Personal Collection'}</span>
+              <h1 className="banner-title">Saved Favourites</h1>
+            </div>
+          </div>
+          <div className="container" style={{ marginTop: '-2rem' }}>
+            <div className="fav-action-bar">
+              <span><strong>{list.length}</strong> Saved {list.length === 1 ? 'Property' : 'Properties'}</span>
+              {list.length > 0 && <button className="btn btn-secondary btn-sm" onClick={() => { setFavorites([]); localStorage.setItem(favStorageKey, '[]'); fetch('/api/favorites', { method: 'DELETE' }).catch(() => {}); showToast('Saved Favourites cleared.', 'info'); }}>Clear Saved Favourites</button>}
+            </div>
+            <div className="properties-grid" style={{ marginTop: '1.5rem' }}>
+              {list.map(p => <PropertyCardItem key={p.id} property={p} isFav={true} onToggleFav={() => toggleFavorite(p.id)} onSelect={() => navigateTo('details', p.id)} />)}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function AboutView({ settings, navigateTo }) {
+      const mdName = settings.admin_display_name || 'Harshavardhan Reddy';
+      const headOffice = settings.office_address || HEAD_OFFICE_ADDRESS;
+      return (
+        <div className="page-wrapper">
+          <div className="page-header-banner"><div className="container"><span className="eyebrow eyebrow-light">About {settings.site_name}</span><h1 className="banner-title">About Us</h1><p className="banner-sub">Head Office: {headOffice}</p></div></div>
+          <div className="container" style={{ marginTop: '2.5rem' }}>
+            <div className="portfolio-section-grid">
+              <div className="portfolio-details-card">
+                <span className="eyebrow">Who We Are & Our Story</span>
+                <h2 className="font-serif" style={{ marginBottom: '0.7rem' }}>South Indian Real Estate Consultancy</h2>
+                <p style={{ lineHeight: 1.75, marginBottom: '0.85rem' }}>
+                  {settings.site_name} serves buyers, tenants, homeowners, and investors across residential, commercial, rental, plot, and agricultural land opportunities in South India from our Head Office at {headOffice}.
+                </p>
+                <div className="portfolio-vm-grid">
+                  <div className="portfolio-vm-box"><h4>Our Vision</h4><p>Help clients evaluate South Indian property options through transparency and dependable details.</p></div>
+                  <div className="portfolio-vm-box"><h4>Our Mission</h4><p>Simplify buying, selling, and renting properties with organized locality information in ₹ INR.</p></div>
+                </div>
+                <div style={{ display: 'flex', gap: '0.75rem' }}><button className="btn btn-primary btn-sm" onClick={() => navigateTo('portfolio')}>View Full Portfolio</button><button className="btn btn-secondary btn-sm" onClick={() => navigateTo('properties')}>Browse Properties</button></div>
+              </div>
+              <aside className="md-profile-card">
+                <div>
+                  <div className="md-profile-top"><div className="md-avatar-badge">HR</div><div><span className="md-designation">Managing Director</span><h3 className="font-serif">{mdName}</h3><div className="md-company">{settings.site_name}</div></div></div>
+                  <p style={{ fontSize: '0.9rem' }}>Managing Director overseeing property listings, client inquiries, and consultation operations.</p>
+                  <div className="md-focus-box"><strong>Head Office</strong><p style={{ margin: '4px 0 0 0' }}>{headOffice}</p></div>
+                </div>
+                <div className="agent-contact-lines" style={{ borderBottom: 'none', paddingBottom: 0 }}><div className="agent-contact-row"><Icon name="phone" size={14} /> {settings.contact_phone}</div><div className="agent-contact-row"><Icon name="mail" size={14} /> {settings.contact_email}</div></div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function ContactView({ settings, showToast }) {
+      const [form, setForm] = useState({ senderName: '', senderEmail: '', senderPhone: '', message: '' });
+      const submitContact = async (e) => {
+        e.preventDefault();
+        try {
+          const r = await fetch('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, propertyTitle: 'General Contact Inquiry', inquiryType: 'Contact', tourType: 'General Inquiry' }) });
+          if (r.ok) { showToast('Inquiry sent!', 'success'); setForm({ senderName: '', senderEmail: '', senderPhone: '', message: '' }); }
+        } catch {}
+      };
+      return (
+        <div className="page-wrapper">
+          <div className="page-header-banner"><div className="container"><span className="eyebrow eyebrow-light">Contact Us</span><h1 className="banner-title">Head Office & Inquiry Desk</h1><p className="banner-sub">{settings.office_address || HEAD_OFFICE_ADDRESS}</p></div></div>
+          <div className="container" style={{ marginTop: '-2.25rem' }}>
+            <div className="details-card-section" style={{ maxWidth: 720, margin: '0 auto' }}>
+              <form onSubmit={submitContact}>
+                <div className="form-row-2">
+                  <div className="form-group"><label className="form-label">Name *</label><input type="text" required className="form-input" value={form.senderName} onChange={e => setForm({ ...form, senderName: e.target.value })} /></div>
+                  <div className="form-group"><label className="form-label">Email *</label><input type="email" required className="form-input" value={form.senderEmail} onChange={e => setForm({ ...form, senderEmail: e.target.value })} /></div>
+                </div>
+                <div className="form-group"><label className="form-label">Phone</label><input type="tel" className="form-input" value={form.senderPhone} onChange={e => setForm({ ...form, senderPhone: e.target.value })} /></div>
+                <div className="form-group"><label className="form-label">Message *</label><textarea rows={4} required className="form-textarea" value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} /></div>
+                <button type="submit" className="btn btn-primary btn-lg">Send Message</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function AuthView({ setToken, setCurrentUser, navigateTo, showToast, settings }) {
+      const [isLogin, setIsLogin] = useState(true);
+      const [showPwd, setShowPwd] = useState(false);
+      const [identifier, setIdentifier] = useState('');
+      const [name, setName] = useState('');
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+      const [error, setError] = useState('');
+
+      const handleSubmit = async (e) => {
+        e.preventDefault(); setError('');
+        try {
+          const url = isLogin ? '/api/auth/login' : '/api/auth/register';
+          const body = isLogin ? { identifier, password } : { name, email, password };
+          const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+          const data = await res.json();
+          if (!res.ok) { setError(data.error || 'Authentication failed.'); return; }
+          setToken(data.token); setCurrentUser(data.user);
+          localStorage.setItem(TOKEN_KEY, data.token);
+          localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+          showToast(`Welcome, ${data.user.name}!`, 'success');
+          const r = (data.user.role || '').toLowerCase();
+          navigateTo((r === 'super admin' || r === 'admin') ? 'admin' : 'home');
+        } catch { setError('Unable to reach server.'); }
+      };
+
+      return (
+        <div className="auth-page-container">
+          <div className="auth-box-card">
+            <div className="auth-visual-col">
+              <div className="auth-visual-overlay"></div>
+              <div className="auth-visual-content">
+                <div className="auth-logo-badge"><Icon name="building-2" size={22} color="#C6A34A" /> ARUNODAYA</div>
+                <div className="auth-visual-text"><h2 className="font-serif">{settings.site_name}</h2><p>Normal users open the customer website; Super Admin opens the Management Console.</p></div>
+              </div>
+            </div>
+            <div className="auth-form-col">
+              <div className="auth-tabs">
+                <button className={`auth-tab ${isLogin ? 'active' : ''}`} onClick={() => { setIsLogin(true); setError(''); }}>Sign In</button>
+                <button className={`auth-tab ${!isLogin ? 'active' : ''}`} onClick={() => { setIsLogin(false); setError(''); }}>Register Client</button>
+              </div>
+              {error && <div className="auth-error-banner">{error}</div>}
+              <form onSubmit={handleSubmit}>
+                {isLogin ? (
+                  <div className="form-group"><label className="form-label">Username or Email</label><input type="text" required className="form-input" value={identifier} onChange={e => setIdentifier(e.target.value)} /></div>
+                ) : (
+                  <>
+                    <div className="form-group"><label className="form-label">Full Name</label><input type="text" required className="form-input" value={name} onChange={e => setName(e.target.value)} /></div>
+                    <div className="form-group"><label className="form-label">Email Address</label><input type="email" required className="form-input" value={email} onChange={e => setEmail(e.target.value)} /></div>
+                  </>
+                )}
+                <div className="form-group">
+                  <label className="form-label">Password</label>
+                  <div className="input-with-icon">
+                    <Icon name="lock" size={16} />
+                    <input type={showPwd ? 'text' : 'password'} required className="form-input" value={password} onChange={e => setPassword(e.target.value)} />
+                    <button type="button" className="password-toggle-btn" onClick={() => setShowPwd(!showPwd)}><Icon name={showPwd ? 'eye-off' : 'eye'} size={16} /></button>
+                  </div>
+                </div>
+                <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%' }}>{isLogin ? 'Sign In' : 'Create Account'}</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function AdminView({ initialSec, token, currentUser, settings, setSettings, loadPublicData, navigateTo, handleLogout, showToast }) {
+      const [sec, setSec] = useState(initialSec || 'overview');
+      useEffect(() => { if (initialSec) setSec(initialSec); }, [initialSec]);
+
+      const [stats, setStats] = useState(null);
+      const [props, setProps] = useState([]);
+      const [users, setUsers] = useState([]);
+      const [agents, setAgents] = useState([]);
+      const [buyerInq, setBuyerInq] = useState([]);
+      const [sellerInq, setSellerInq] = useState([]);
+      const [txs, setTxs] = useState([]);
+      const [revs, setRevs] = useState([]);
+      const [appTab, setAppTab] = useState('Pending');
+
+      const [propModal, setPropModal] = useState(false);
+      const [editProp, setEditProp] = useState(null);
+      const emptyP = { title: '', price: '', status: 'For Sale', propertyType: 'Independent House', state: 'Andhra Pradesh', district: 'Srikakulam', city: 'Korasavada', mandal: 'Pathapatnam Mandal', locality: 'Korasavada', streetArea: '', pinCode: '', latitude: '', longitude: '', furnishingStatus: 'Semi-Furnished', lotSize: '250 Sq. Yards', bedrooms: 3, bathrooms: 3, areaSqFt: 1800, imageUrl: '', description: '', approvalStatus: 'Approved', featured: false };
+      const [pForm, setPForm] = useState(emptyP);
+
+      const [userModal, setUserModal] = useState(false);
+      const [uForm, setUForm] = useState({ name: '', email: '', password: '', role: 'client', phone: '' });
+      const [agentModal, setAgentModal] = useState(false);
+      const [editAgent, setEditAgent] = useState(null);
+      const [aForm, setAForm] = useState({ name: '', title: 'Property Advisor', email: '', phone: '+91 ', status: 'Active' });
+      const [txModal, setTxModal] = useState(false);
+      const [txType, setTxType] = useState('Sale');
+      const [txForm, setTxForm] = useState({ propertyId: '', propertyTitle: '', clientName: '', amount: '', status: 'In Escrow' });
+      const [replyModal, setReplyModal] = useState(null);
+      const [replyText, setReplyText] = useState('');
+      const [replyStatus, setReplyStatus] = useState('');
+      const [sForm, setSForm] = useState({ ...settings });
+      const [pwdForm, setPwdForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+
+      const hdrs = useCallback(() => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }), [token]);
+
+      const loadAll = useCallback(async () => {
+        const g = async u => { try { const r = await fetch(u, { headers: hdrs() }); return r.ok ? await r.json() : null; } catch { return null; } };
+        const [st, pr, us, ag, bi, si, tx, rv] = await Promise.all([
+          g('/api/admin/stats'), g('/api/properties?includeAll=true'), g('/api/admin/users'), g('/api/agents?includeAll=true'),
+          g('/api/inquiries'), g('/api/seller-inquiries'), g('/api/admin/transactions'), g('/api/reviews?includeAll=true')
+        ]);
+        if (st) setStats(st); if (pr) setProps(pr); if (us) setUsers(us); if (ag) setAgents(ag);
+        if (bi) setBuyerInq(bi); if (si) setSellerInq(si); if (tx) setTxs(tx); if (rv) setRevs(rv);
+        loadPublicData();
+      }, [hdrs, loadPublicData]);
+
+      useEffect(() => { loadAll(); }, [loadAll]);
+      useEffect(() => { setSForm({ ...settings }); }, [settings]);
+
+      const saveProp = async (e) => {
+        e.preventDefault();
+        if (!pForm.state || !pForm.district || !pForm.city || !pForm.locality) { showToast('State, District, City, and Locality are required.', 'error'); return; }
+        const url = editProp ? `/api/properties/${editProp.id}` : '/api/properties';
+        const payload = {
+          ...pForm,
+          price: Number(pForm.price),
+          bedrooms: Number(pForm.bedrooms) || 0,
+          bathrooms: Number(pForm.bathrooms) || 0,
+          areaSqFt: Number(pForm.areaSqFt) || 1800,
+          builtUpArea: Number(pForm.areaSqFt) || 0,
+          latitude: pForm.latitude === '' ? null : Number(pForm.latitude),
+          longitude: pForm.longitude === '' ? null : Number(pForm.longitude),
+          location: `${pForm.locality.trim()}, ${pForm.city.trim()}, ${pForm.state.trim()}`,
+          images: pForm.imageUrl?.trim() ? [pForm.imageUrl.trim()] : (editProp?.images || [FALLBACK_IMG])
+        };
+        const r = await fetch(url, { method: editProp ? 'PUT' : 'POST', headers: hdrs(), body: JSON.stringify(payload) });
+        if (r.ok) { showToast('Property saved!', 'success'); setPropModal(false); loadAll(); }
+        else showToast('Failed to save property', 'error');
+      };
+
+      const sections = [
+        ['overview', 'Dashboard Overview'], ['properties', 'Manage Properties'], ['buyerInquiries', 'Buyer Inquiries'],
+        ['sellerInquiries', 'Seller Inquiries'], ['users', 'Manage Users'], ['agents', 'Manage Agents'],
+        ['approvals', 'Property Approvals'], ['sales', 'Sales Management'], ['rentals', 'Rental Management'],
+        ['reviews', 'Reviews & Feedback'], ['analytics', 'Analytics & Reports'], ['settings', 'Settings']
+      ];
+
+      const pendingProps = props.filter(p => (p.approvalStatus || 'Approved') === 'Pending');
+      const approvalRows = appTab === 'All' ? props : props.filter(p => (p.approvalStatus || 'Approved') === appTab);
+
+      return (
+        <div className="admin-console-root">
+          <aside className="admin-enterprise-sidebar">
+            <div className="admin-sidebar-brand"><div className="logo-icon-wrap"><Icon name="building-2" size={20} color="#C6A34A" /></div><div className="logo-text-wrap"><span className="brand-name">ARUNODAYA</span><span className="brand-sub">EXECUTIVE ADMIN</span></div></div>
+            <div className="admin-sidebar-header"><div className="avatar-circle">{currentUser?.name?.charAt(0) || 'H'}</div><div><div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#FFFFFF' }}>{currentUser?.name}</div><div style={{ fontSize: '0.7rem', color: 'var(--gold)', fontWeight: 700, textTransform: 'uppercase' }}>{currentUser?.role}</div></div></div>
+            <nav className="admin-sidebar-nav">
+              {sections.map(([id, label]) => <button key={id} className={`admin-side-btn ${sec === id ? 'active' : ''}`} onClick={() => setSec(id)}>{label}</button>)}
+              <button className="admin-side-btn logout-btn" onClick={handleLogout}><Icon name="logout" size={15} /> Logout</button>
+            </nav>
+          </aside>
+
+          <div className="admin-workspace">
+            <header className="admin-topbar">
+              <div><span className="eyebrow" style={{ fontSize: '0.68rem', marginBottom: 2 }}>Management Operations • INR ₹</span><h1 className="admin-topbar-title">{sections.find(s => s[0] === sec)?.[1] || 'Dashboard Overview'}</h1></div>
+              <div className="admin-banner-actions">
+                <button className="btn btn-secondary btn-sm" onClick={() => navigateTo('home')}>User Website</button>
+                <button className="btn btn-primary btn-sm" onClick={() => { setEditProp(null); setPForm(emptyP); setPropModal(true); }}><Icon name="plus" size={15} /> Add Property</button>
+              </div>
+            </header>
+
+            <main className="admin-main-content admin-main-panel">
+              {sec === 'overview' && (
+                <div className="admin-stats-grid">
+                  <div className="admin-stat-card"><div><span className="admin-stat-label">Total Properties</span><h3 className="admin-stat-value font-serif">{stats?.totalCount ?? props.length}</h3><span className="admin-stat-sub">{stats?.approvedCount ?? 0} Approved • {stats?.pendingCount ?? 0} Pending • {stats?.rejectedCount ?? 0} Rejected</span></div></div>
+                  <div className="admin-stat-card"><div><span className="admin-stat-label">Sale Portfolio (INR)</span><h3 className="admin-stat-value font-serif">{formatINRCompact(stats?.totalValuation || 0)}</h3><span className="admin-stat-sub">{stats?.forSaleCount ?? 0} Sale • {stats?.forRentCount ?? 0} Rent</span></div></div>
+                  <div className="admin-stat-card"><div><span className="admin-stat-label">Buyers & Sellers</span><h3 className="admin-stat-value font-serif">{stats?.totalBuyers ?? 0} / {stats?.totalSellers ?? sellerInq.length}</h3><span className="admin-stat-sub">Pending Inquiries: {stats?.pendingInquiries ?? 0}</span></div></div>
+                  <div className="admin-stat-card"><div><span className="admin-stat-label">Closed Sales & Rent</span><h3 className="admin-stat-value font-serif">{formatINRCompact(stats?.closedSalesRevenue || 0)}</h3><span className="admin-stat-sub">Rent: {formatINR(stats?.activeRentMonthly || 0)}/mo</span></div></div>
+                </div>
+              )}
+
+              {sec === 'properties' && (
+                <div className="admin-table-container">
+                  <div className="admin-table-controls"><h3 className="font-serif">Manage Properties ({props.length})</h3><button className="btn btn-primary btn-sm" onClick={() => { setEditProp(null); setPForm(emptyP); setPropModal(true); }}>Add Property</button></div>
+                  <div className="table-responsive"><table className="admin-table"><thead><tr><th>Property</th><th>Locality / City</th><th>Category & Status</th><th>Approval</th><th>Price (₹)</th><th style={{ textAlign: 'right' }}>Actions</th></tr></thead><tbody>
+                    {props.map(p => (
+                      <tr key={p.id}>
+                        <td><strong>{p.title}</strong></td>
+                        <td>{p.locality || p.city}, {p.district}</td>
+                        <td><span className={`badge ${p.status === 'For Rent' ? 'badge-rent' : 'badge-sale'}`}>{p.status}</span> <span className="badge badge-gold">{p.propertyType}</span></td>
+                        <td><span className={`badge ${p.approvalStatus === 'Approved' ? 'badge-sale' : p.approvalStatus === 'Rejected' ? 'badge-danger' : 'badge-rent'}`}>{p.approvalStatus || 'Approved'}</span></td>
+                        <td><strong>{formatINR(p.price)}</strong></td>
+                        <td style={{ textAlign: 'right' }}><div className="table-actions-group"><button className="btn btn-secondary btn-sm" onClick={() => { setEditProp(p); setPForm({ ...emptyP, ...p, imageUrl: p.images?.[0] || '' }); setPropModal(true); }}>Edit</button><button className="btn btn-secondary btn-sm" onClick={async () => { if (!window.confirm(`Delete "${p.title}"?`)) return; await fetch(`/api/properties/${p.id}`, { method: 'DELETE', headers: hdrs() }); loadAll(); }}>Delete</button></div></td>
+                      </tr>
+                    ))}
+                  </tbody></table></div>
+                </div>
+              )}
+
+              {sec === 'buyerInquiries' && (
+                <div className="admin-table-container"><div className="table-responsive"><table className="admin-table"><thead><tr><th>Client</th><th>Property</th><th>Message & Response</th><th>Status</th><th>Action</th></tr></thead><tbody>
+                  {buyerInq.map(i => <tr key={i.id}><td><strong>{i.sender_name}</strong><div className="table-prop-id">{i.sender_email}</div></td><td>{i.property_title}</td><td>{i.message}{i.admin_response && <div style={{ color: 'var(--primary)', fontWeight: 600 }}>Response: {i.admin_response}</div>}</td><td><select className="form-select form-select-sm" value={i.status} onChange={async e => { await fetch(`/api/inquiries/${i.id}`, { method: 'PATCH', headers: hdrs(), body: JSON.stringify({ status: e.target.value }) }); loadAll(); }}><option>New</option><option>Contacted</option><option>Scheduled</option><option>Closed</option></select></td><td><div className="table-actions-group"><button className="btn btn-primary btn-sm" onClick={() => { setReplyModal({ kind: 'buyer', row: i }); setReplyText(i.admin_response || ''); setReplyStatus(i.status); }}>Respond</button><button className="btn btn-secondary btn-sm" onClick={async () => { await fetch(`/api/inquiries/${i.id}`, { method: 'DELETE', headers: hdrs() }); loadAll(); }}>Delete</button></div></td></tr>)}
+                </tbody></table></div></div>
+              )}
+
+              {sec === 'sellerInquiries' && (
+                <div className="admin-table-container"><div className="table-responsive"><table className="admin-table"><thead><tr><th>Seller</th><th>Property</th><th>Expected (₹)</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+                  {sellerInq.map(s => <tr key={s.id}><td><strong>{s.seller_name}</strong></td><td><strong>{s.property_title}</strong><div>{s.location}</div></td><td>{formatINR(s.expected_price)}</td><td>{s.status}</td><td><div className="table-actions-group">{s.status !== 'Approved' && <button className="btn btn-primary btn-sm" onClick={async () => { await fetch(`/api/seller-inquiries/${s.id}`, { method: 'PATCH', headers: hdrs(), body: JSON.stringify({ action: 'approve_publish' }) }); loadAll(); }}>Approve & Publish</button>}<button className="btn btn-secondary btn-sm" onClick={() => { setReplyModal({ kind: 'seller', row: s }); setReplyText(s.admin_response || ''); setReplyStatus(s.status); }}>Respond</button><button className="btn btn-secondary btn-sm" onClick={async () => { await fetch(`/api/seller-inquiries/${s.id}`, { method: 'DELETE', headers: hdrs() }); loadAll(); }}>Delete</button></div></td></tr>)}
+                </tbody></table></div></div>
+              )}
+
+              {sec === 'approvals' && (
+                <div className="admin-table-container">
+                  <div className="admin-table-controls"><h3 className="font-serif">Property Approvals Queue ({pendingProps.length} Pending)</h3><div className="filter-pill-group" style={{ minWidth: 280 }}>{['Pending', 'Approved', 'Rejected', 'All'].map(t => <button key={t} className={`filter-pill ${appTab === t ? 'active' : ''}`} onClick={() => setAppTab(t)}>{t}</button>)}</div></div>
+                  <div className="table-responsive"><table className="admin-table"><thead><tr><th>Property</th><th>Locality</th><th>Price (₹)</th><th>Status</th><th>Decision</th></tr></thead><tbody>
+                    {approvalRows.map(p => <tr key={p.id}><td><strong>{p.title}</strong></td><td>{p.locality || p.city}</td><td>{formatINR(p.price)}</td><td>{p.approvalStatus}</td><td><div className="table-actions-group">{p.approvalStatus !== 'Approved' && <button className="btn btn-primary btn-sm" onClick={async () => { await fetch(`/api/properties/${p.id}/approval`, { method: 'PATCH', headers: hdrs(), body: JSON.stringify({ approvalStatus: 'Approved' }) }); loadAll(); }}>Approve</button>}{p.approvalStatus !== 'Rejected' && <button className="btn btn-secondary btn-sm" onClick={async () => { await fetch(`/api/properties/${p.id}/approval`, { method: 'PATCH', headers: hdrs(), body: JSON.stringify({ approvalStatus: 'Rejected' }) }); loadAll(); }}>Reject</button>}</div></td></tr>)}
+                  </tbody></table></div>
+                </div>
+              )}
+
+              {sec === 'users' && (
+                <div className="admin-table-container">
+                  <div className="admin-table-controls"><h3 className="font-serif">Registered Users ({users.length})</h3><button className="btn btn-primary btn-sm" onClick={() => { setUForm({ name: '', email: '', password: '', role: 'client', phone: '' }); setUserModal(true); }}>+ Create User</button></div>
+                  <div className="table-responsive"><table className="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th style={{ textAlign: 'right' }}>Actions</th></tr></thead><tbody>
+                    {users.map(u => <tr key={u.id}><td><strong>{u.name}</strong></td><td>{u.email}</td><td><select className="form-select form-select-sm" value={u.role} disabled={u.role === 'Super Admin'} onChange={async e => { await fetch(`/api/admin/users/${u.id}`, { method: 'PATCH', headers: hdrs(), body: JSON.stringify({ role: e.target.value }) }); loadAll(); }}><option value="client">client</option><option value="agent">agent</option><option value="Super Admin">Super Admin</option></select></td><td><span className={`badge ${u.status === 'Active' ? 'badge-sale' : 'badge-danger'}`}>{u.status}</span></td><td style={{ textAlign: 'right' }}>{u.role !== 'Super Admin' && <div className="table-actions-group"><button className="btn btn-secondary btn-sm" onClick={async () => { await fetch(`/api/admin/users/${u.id}`, { method: 'PATCH', headers: hdrs(), body: JSON.stringify({ status: u.status === 'Active' ? 'Suspended' : 'Active' }) }); loadAll(); }}>{u.status === 'Active' ? 'Suspend' : 'Activate'}</button><button className="btn btn-secondary btn-sm" onClick={async () => { if (!window.confirm(`Delete ${u.name}?`)) return; await fetch(`/api/admin/users/${u.id}`, { method: 'DELETE', headers: hdrs() }); loadAll(); }}>Delete</button></div>}</td></tr>)}
+                  </tbody></table></div>
+                </div>
+              )}
+
+              {sec === 'agents' && (
+                <div className="admin-table-container">
+                  <div className="admin-table-controls"><h3 className="font-serif">Manage Agents ({agents.length})</h3><button className="btn btn-primary btn-sm" onClick={() => { setEditAgent(null); setAForm({ name: '', title: 'Property Advisor', email: '', phone: '+91 ', status: 'Active' }); setAgentModal(true); }}>+ Add Agent</button></div>
+                  <div className="table-responsive"><table className="admin-table"><thead><tr><th>Advisor</th><th>Email</th><th>Status</th><th style={{ textAlign: 'right' }}>Actions</th></tr></thead><tbody>
+                    {agents.map(a => <tr key={a.id}><td><strong>{a.name}</strong><div className="table-prop-id">{a.title}</div></td><td>{a.email}</td><td><span className={`badge ${a.status === 'Active' ? 'badge-sale' : 'badge-rent'}`}>{a.status}</span></td><td style={{ textAlign: 'right' }}><div className="table-actions-group"><button className="btn btn-secondary btn-sm" onClick={() => { setEditAgent(a); setAForm({ ...a }); setAgentModal(true); }}>Edit</button><button className="btn btn-secondary btn-sm" onClick={async () => { if (!window.confirm(`Remove ${a.name}?`)) return; await fetch(`/api/agents/${a.id}`, { method: 'DELETE', headers: hdrs() }); loadAll(); }}>Delete</button></div></td></tr>)}
+                  </tbody></table></div>
+                </div>
+              )}
+
+              {(sec === 'sales' || sec === 'rentals') && (
+                <div className="admin-table-container">
+                  <div className="admin-table-controls"><h3 className="font-serif">{sec === 'rentals' ? 'Rental Management' : 'Sales Management'}</h3><button className="btn btn-primary btn-sm" onClick={() => { const t = sec === 'rentals' ? 'Rent' : 'Sale'; setTxType(t); setTxForm({ propertyId: props[0]?.id || '', propertyTitle: props[0]?.title || '', clientName: '', amount: props[0]?.price || '', status: t === 'Rent' ? 'Active Lease' : 'In Escrow' }); setTxModal(true); }}>+ Record {sec === 'rentals' ? 'Rental' : 'Sale'}</button></div>
+                  <div className="table-responsive"><table className="admin-table"><thead><tr><th>Property</th><th>Client</th><th>Amount (₹)</th><th>Status</th><th style={{ textAlign: 'right' }}>Actions</th></tr></thead><tbody>
+                    {txs.filter(t => t.transaction_type === (sec === 'rentals' ? 'Rent' : 'Sale')).map(t => <tr key={t.id}><td><strong>{t.property_title}</strong></td><td>{t.client_name}</td><td><strong>{formatINR(t.amount)}</strong></td><td><select className="form-select form-select-sm" value={t.status} onChange={async e => { await fetch(`/api/admin/transactions/${t.id}`, { method: 'PATCH', headers: hdrs(), body: JSON.stringify({ status: e.target.value }) }); loadAll(); }}><option>In Escrow</option><option>Closed</option><option>Active Lease</option><option>Pending</option><option>Completed</option></select></td><td style={{ textAlign: 'right' }}><button className="btn btn-secondary btn-sm" onClick={async () => { await fetch(`/api/admin/transactions/${t.id}`, { method: 'DELETE', headers: hdrs() }); loadAll(); }}>Delete</button></td></tr>)}
+                  </tbody></table></div>
+                </div>
+              )}
+
+              {sec === 'reviews' && (
+                <div className="admin-table-container"><div className="table-responsive"><table className="admin-table"><thead><tr><th>Reviewer</th><th>Rating</th><th>Comment</th><th>Status</th><th style={{ textAlign: 'right' }}>Actions</th></tr></thead><tbody>
+                  {revs.map(r => <tr key={r.id}><td><strong>{r.reviewer_name}</strong></td><td>{'★'.repeat(Number(r.rating) || 5)}</td><td>{r.comment}</td><td><select className="form-select form-select-sm" value={r.status} onChange={async e => { await fetch(`/api/reviews/${r.id}`, { method: 'PATCH', headers: hdrs(), body: JSON.stringify({ status: e.target.value }) }); loadAll(); }}><option>Published</option><option>Pending</option><option>Hidden</option></select></td><td style={{ textAlign: 'right' }}><button className="btn btn-secondary btn-sm" onClick={async () => { await fetch(`/api/reviews/${r.id}`, { method: 'DELETE', headers: hdrs() }); loadAll(); }}>Delete</button></td></tr>)}
+                </tbody></table></div></div>
+              )}
+
+              {sec === 'analytics' && (
+                <div className="details-card-section">
+                  <div className="admin-table-controls" style={{ padding: 0, borderBottom: 'none', marginBottom: '1rem' }}>
+                    <h3 className="font-serif">Portfolio Analytics (INR ₹)</h3>
+                    <button className="btn btn-secondary btn-sm" onClick={() => { const csv = 'ID,Title,City,State,Category,Status,PriceINR,Approval\n' + props.map(p => `"${p.id}","${(p.title || '').replace(/"/g, '""')}","${p.city}","${p.state}","${p.propertyType}","${p.status}","${p.price}","${p.approvalStatus}"`).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'arunodaya-portfolio.csv'; a.click(); }}>Export CSV</button>
+                  </div>
+                  {(stats?.byType || []).map(r => <div key={r.type} style={{ marginBottom: '0.85rem' }}><div style={{ display: 'flex', justifyContent: 'space-between' }}><strong>{r.type} ({r.count})</strong><span>{formatINRCompact(r.totalValue)}</span></div><div className="analytics-bar-track"><div className="analytics-bar-fill" style={{ width: `${stats?.totalCount ? Math.round((r.count / stats.totalCount) * 100) : 0}%` }}></div></div></div>)}
+                </div>
+              )}
+
+              {sec === 'settings' && (
+                <div className="admin-overview-split">
+                  <div className="details-card-section"><h3 className="font-serif" style={{ marginBottom: '1rem' }}>Website Settings</h3><form onSubmit={async e => { e.preventDefault(); const r = await fetch('/api/settings', { method: 'PUT', headers: hdrs(), body: JSON.stringify(sForm) }); if (r.ok) { const d = await r.json(); setSettings(d.settings); showToast('Settings saved!', 'success'); } }}><div className="form-group"><label className="form-label">Website Name</label><input className="form-input" value={sForm.site_name || ''} onChange={e => setSForm({ ...sForm, site_name: e.target.value })} /></div><div className="form-group"><label className="form-label">Head Office</label><input className="form-input" value={sForm.office_address || ''} onChange={e => setSForm({ ...sForm, office_address: e.target.value })} /></div><button type="submit" className="btn btn-primary">Save Settings</button></form></div>
+                  <div className="details-card-section"><h3 className="font-serif" style={{ marginBottom: '1rem' }}>Change Super Admin Password</h3><form onSubmit={async e => { e.preventDefault(); if (pwdForm.newPassword !== pwdForm.confirmPassword) { showToast('Passwords do not match.', 'error'); return; } const r = await fetch('/api/auth/change-password', { method: 'POST', headers: hdrs(), body: JSON.stringify(pwdForm) }); if (r.ok) { showToast('Password changed!', 'success'); setPwdForm({ currentPassword: '', newPassword: '', confirmPassword: '' }); } else showToast('Error changing password', 'error'); }}><div className="form-group"><label className="form-label">Current Password</label><input type="password" required className="form-input" value={pwdForm.currentPassword} onChange={e => setPwdForm({ ...pwdForm, currentPassword: e.target.value })} /></div><div className="form-group"><label className="form-label">New Password</label><input type="password" required minLength={6} className="form-input" value={pwdForm.newPassword} onChange={e => setPwdForm({ ...pwdForm, newPassword: e.target.value })} /></div><div className="form-group"><label className="form-label">Confirm Password</label><input type="password" required className="form-input" value={pwdForm.confirmPassword} onChange={e => setPwdForm({ ...pwdForm, confirmPassword: e.target.value })} /></div><button type="submit" className="btn btn-gold">Update Password</button></form></div>
+                </div>
+              )}
+            </main>
+          </div>
+
+          {propModal && (
+            <div className="modal-overlay" onClick={() => setPropModal(false)}>
+              <div className="modal-content" style={{ maxWidth: 740 }} onClick={e => e.stopPropagation()}>
+                <div className="modal-header"><h3 className="font-serif">{editProp ? 'Edit Property' : 'Add Property'}</h3><button onClick={() => setPropModal(false)}><Icon name="x" size={18} /></button></div>
+                <form onSubmit={saveProp} className="modal-body">
+                  <div className="form-group"><label className="form-label">Title *</label><input type="text" required className="form-input" value={pForm.title} onChange={e => setPForm({ ...pForm, title: e.target.value })} /></div>
+                  <div className="form-row-3">
+                    <div className="form-group"><label className="form-label">Price (₹ INR) *</label><input type="number" required className="form-input" value={pForm.price} onChange={e => setPForm({ ...pForm, price: e.target.value })} /></div>
+                    <div className="form-group"><label className="form-label">Status</label><select className="form-select" value={pForm.status} onChange={e => setPForm({ ...pForm, status: e.target.value })}><option>For Sale</option><option>For Rent</option></select></div>
+                    <div className="form-group"><label className="form-label">Property Type</label><select className="form-select" value={pForm.propertyType} onChange={e => setPForm({ ...pForm, propertyType: e.target.value })}>{PROPERTY_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
+                  </div>
+                  <div className="form-row-3">
+                    <div className="form-group"><label className="form-label">State *</label><select className="form-select" value={pForm.state} onChange={e => setPForm({ ...pForm, state: e.target.value })}><option>Andhra Pradesh</option><option>Telangana</option><option>Karnataka</option><option>Tamil Nadu</option></select></div>
+                    <div className="form-group"><label className="form-label">District *</label><input type="text" required className="form-input" value={pForm.district} onChange={e => setPForm({ ...pForm, district: e.target.value })} /></div>
+                    <div className="form-group"><label className="form-label">City / Town *</label><input type="text" required className="form-input" value={pForm.city} onChange={e => setPForm({ ...pForm, city: e.target.value })} /></div>
+                  </div>
+                  <div className="form-row-3">
+                    <div className="form-group"><label className="form-label">Mandal *</label><input type="text" required className="form-input" value={pForm.mandal} onChange={e => setPForm({ ...pForm, mandal: e.target.value })} /></div>
+                    <div className="form-group"><label className="form-label">Village / Locality *</label><input type="text" required className="form-input" value={pForm.locality} onChange={e => setPForm({ ...pForm, locality: e.target.value })} /></div>
+                    <div className="form-group"><label className="form-label">PIN Code (Optional)</label><input type="text" className="form-input" value={pForm.pinCode || ''} onChange={e => setPForm({ ...pForm, pinCode: e.target.value })} /></div>
+                  </div>
+                  <div className="form-row-3">
+                    <div className="form-group"><label className="form-label">Street / Area (Optional)</label><input type="text" className="form-input" value={pForm.streetArea || ''} onChange={e => setPForm({ ...pForm, streetArea: e.target.value })} /></div>
+                    <div className="form-group"><label className="form-label">Latitude (Optional)</label><input type="number" step="any" className="form-input" value={pForm.latitude ?? ''} onChange={e => setPForm({ ...pForm, latitude: e.target.value })} /></div>
+                    <div className="form-group"><label className="form-label">Longitude (Optional)</label><input type="number" step="any" className="form-input" value={pForm.longitude ?? ''} onChange={e => setPForm({ ...pForm, longitude: e.target.value })} /></div>
+                  </div>
+                  <div className="form-group"><label className="form-label">Description</label><textarea rows={2} className="form-textarea" value={pForm.description} onChange={e => setPForm({ ...pForm, description: e.target.value })} /></div>
+                  <div className="modal-footer" style={{ borderTop: 'none', padding: 0 }}><button type="button" className="btn btn-secondary" onClick={() => setPropModal(false)}>Cancel</button><button type="submit" className="btn btn-primary">Save Property</button></div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {replyModal && (
+            <div className="modal-overlay" onClick={() => setReplyModal(null)}>
+              <div className="modal-content" onClick={e => e.stopPropagation()}>
+                <div className="modal-header"><h3 className="font-serif">Respond to Inquiry</h3><button onClick={() => setReplyModal(null)}><Icon name="x" size={18} /></button></div>
+                <form onSubmit={async e => { e.preventDefault(); const ep = replyModal.kind === 'buyer' ? `/api/inquiries/${replyModal.row.id}` : `/api/seller-inquiries/${replyModal.row.id}`; const r = await fetch(ep, { method: 'PATCH', headers: hdrs(), body: JSON.stringify({ status: replyStatus, adminResponse: replyText }) }); if (r.ok) { showToast('Response saved!', 'success'); setReplyModal(null); loadAll(); } }} className="modal-body">
+                  <div className="form-group"><label className="form-label">Status</label><select className="form-select" value={replyStatus} onChange={e => setReplyStatus(e.target.value)}>{replyModal.kind === 'buyer' ? <><option>New</option><option>Contacted</option><option>Scheduled</option><option>Closed</option></> : <><option>Pending Review</option><option>Valuation Sent</option><option>Approved</option><option>Rejected</option></>}</select></div>
+                  <div className="form-group"><label className="form-label">Response</label><textarea rows={3} required className="form-textarea" value={replyText} onChange={e => setReplyText(e.target.value)} /></div>
+                  <div className="modal-footer" style={{ borderTop: 'none', padding: 0 }}><button type="button" className="btn btn-secondary" onClick={() => setReplyModal(null)}>Cancel</button><button type="submit" className="btn btn-primary">Save Response</button></div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {userModal && (
+            <div className="modal-overlay" onClick={() => setUserModal(false)}>
+              <div className="modal-content" onClick={e => e.stopPropagation()}>
+                <div className="modal-header"><h3 className="font-serif">Create User</h3><button onClick={() => setUserModal(false)}><Icon name="x" size={18} /></button></div>
+                <form onSubmit={async e => { e.preventDefault(); const r = await fetch('/api/admin/users', { method: 'POST', headers: hdrs(), body: JSON.stringify(uForm) }); if (r.ok) { showToast('User created!', 'success'); setUserModal(false); loadAll(); } else { const d = await r.json().catch(() => ({})); showToast(d.error || 'Failed to create user', 'error'); } }} className="modal-body">
+                  <div className="form-group"><label className="form-label">Full Name *</label><input type="text" required className="form-input" value={uForm.name} onChange={e => setUForm({ ...uForm, name: e.target.value })} /></div>
+                  <div className="form-group"><label className="form-label">Email *</label><input type="email" required className="form-input" value={uForm.email} onChange={e => setUForm({ ...uForm, email: e.target.value })} /></div>
+                  <div className="form-row-2">
+                    <div className="form-group"><label className="form-label">Temporary Password *</label><input type="password" required minLength={6} className="form-input" value={uForm.password} onChange={e => setUForm({ ...uForm, password: e.target.value })} /></div>
+                    <div className="form-group"><label className="form-label">Role</label><select className="form-select" value={uForm.role} onChange={e => setUForm({ ...uForm, role: e.target.value })}><option value="client">client</option><option value="agent">agent</option><option value="Super Admin">Super Admin</option></select></div>
+                  </div>
+                  <div className="modal-footer" style={{ borderTop: 'none', padding: 0 }}><button type="button" className="btn btn-secondary" onClick={() => setUserModal(false)}>Cancel</button><button type="submit" className="btn btn-primary">Create Account</button></div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {agentModal && (
+            <div className="modal-overlay" onClick={() => setAgentModal(false)}>
+              <div className="modal-content" onClick={e => e.stopPropagation()}>
+                <div className="modal-header"><h3 className="font-serif">{editAgent ? 'Edit Agent' : 'Add Agent'}</h3><button onClick={() => setAgentModal(false)}><Icon name="x" size={18} /></button></div>
+                <form onSubmit={async e => { e.preventDefault(); const ep = editAgent ? `/api/agents/${editAgent.id}` : '/api/agents'; const r = await fetch(ep, { method: editAgent ? 'PUT' : 'POST', headers: hdrs(), body: JSON.stringify(aForm) }); if (r.ok) { showToast('Agent saved!', 'success'); setAgentModal(false); loadAll(); } else showToast('Failed to save agent', 'error'); }} className="modal-body">
+                  <div className="form-row-2">
+                    <div className="form-group"><label className="form-label">Full Name *</label><input type="text" required className="form-input" value={aForm.name} onChange={e => setAForm({ ...aForm, name: e.target.value })} /></div>
+                    <div className="form-group"><label className="form-label">Title</label><input type="text" className="form-input" value={aForm.title || ''} onChange={e => setAForm({ ...aForm, title: e.target.value })} /></div>
+                  </div>
+                  <div className="form-row-2">
+                    <div className="form-group"><label className="form-label">Email *</label><input type="email" required className="form-input" value={aForm.email} onChange={e => setAForm({ ...aForm, email: e.target.value })} /></div>
+                    <div className="form-group"><label className="form-label">Phone</label><input type="text" className="form-input" value={aForm.phone || ''} onChange={e => setAForm({ ...aForm, phone: e.target.value })} /></div>
+                  </div>
+                  <div className="form-group"><label className="form-label">Status</label><select className="form-select" value={aForm.status} onChange={e => setAForm({ ...aForm, status: e.target.value })}><option>Active</option><option>On Leave</option><option>Inactive</option></select></div>
+                  <div className="modal-footer" style={{ borderTop: 'none', padding: 0 }}><button type="button" className="btn btn-secondary" onClick={() => setAgentModal(false)}>Cancel</button><button type="submit" className="btn btn-primary">Save Agent</button></div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {txModal && (
+            <div className="modal-overlay" onClick={() => setTxModal(false)}>
+              <div className="modal-content" onClick={e => e.stopPropagation()}>
+                <div className="modal-header"><h3 className="font-serif">Record {txType}</h3><button onClick={() => setTxModal(false)}><Icon name="x" size={18} /></button></div>
+                <form onSubmit={async e => { e.preventDefault(); const r = await fetch('/api/admin/transactions', { method: 'POST', headers: hdrs(), body: JSON.stringify({ ...txForm, transactionType: txType, amount: Number(txForm.amount) }) }); if (r.ok) { showToast(`${txType} recorded!`, 'success'); setTxModal(false); loadAll(); } else showToast('Failed to record transaction', 'error'); }} className="modal-body">
+                  <div className="form-group"><label className="form-label">Property</label><select className="form-select" value={txForm.propertyId} onChange={e => { const p = props.find(x => x.id === e.target.value); setTxForm({ ...txForm, propertyId: e.target.value, propertyTitle: p?.title || '', amount: p?.price || txForm.amount }); }}>{props.map(p => <option key={p.id} value={p.id}>{p.title} ({p.city})</option>)}</select></div>
+                  <div className="form-row-2">
+                    <div className="form-group"><label className="form-label">Client Name *</label><input type="text" required className="form-input" value={txForm.clientName} onChange={e => setTxForm({ ...txForm, clientName: e.target.value })} /></div>
+                    <div className="form-group"><label className="form-label">Amount (₹ INR) *</label><input type="number" required className="form-input" value={txForm.amount} onChange={e => setTxForm({ ...txForm, amount: e.target.value })} /></div>
+                  </div>
+                  <div className="form-group"><label className="form-label">Status</label><select className="form-select" value={txForm.status} onChange={e => setTxForm({ ...txForm, status: e.target.value })}><option>In Escrow</option><option>Closed</option><option>Active Lease</option><option>Pending</option><option>Completed</option></select></div>
+                  <div className="modal-footer" style={{ borderTop: 'none', padding: 0 }}><button type="button" className="btn btn-secondary" onClick={() => setTxModal(false)}>Cancel</button><button type="submit" className="btn btn-primary">Record {txType}</button></div>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<ArunodayaApp />);
+  </script>
+</body>
+</html>
